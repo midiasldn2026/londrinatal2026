@@ -152,6 +152,7 @@
   .ev .hora{font:600 21px/1.05 var(--display);color:var(--verde)}
   .ev .hora.txt{font-size:14px;padding-top:3px}
   .ev h4{font:700 15px var(--texto)}
+  .ev-foto{display:block;width:100%;max-width:520px;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin:2px 0 10px}
   .ev p{font-size:13px;color:#596074;margin-top:3px;line-height:1.4}
   .ev .info{display:inline-block;margin-top:7px;margin-right:4px;font:600 11px var(--texto);padding:3px 9px;border-radius:999px;background:var(--bege);color:var(--tinta)}
   .ev .info.cat{background:var(--verde);color:var(--branco)}
@@ -226,7 +227,7 @@
   .logo-card .seg{font-size:12px;opacity:.6;margin-top:10px}
   .logo-card .apres{margin-top:10px;font:700 11px var(--mao);letter-spacing:.06em;color:var(--vinho);cursor:pointer}
   .logo-card.real{grid-column:1/-1;flex-direction:row;gap:26px;text-align:left;padding:26px 30px;background:var(--verde);color:var(--branco)}
-  .logos.realiz{grid-template-columns:2fr 1fr}
+  .logos.realiz{grid-template-columns:1fr}
   .logos.realiz .logo-card.real{grid-column:auto}
   .logos.realiz .logo-card:not(.real){justify-content:center}
   .logo-card.real .nome-logo{color:var(--branco);font-size:32px}
@@ -527,8 +528,8 @@ const P = [
   ['07','19:30','otica','Musical de Natal da Ótica Visocenter','2ª edição · Grupo Sela.','Musical de Natal','Gratuito, livre acesso'],
   ['08','19:00','mal','Concerto de Natal','Grupo Vocal Apoena (En)canta.','Concerto','Gratuito, livre acesso'],
   ['08','19:30','otica','Musical de Natal da Ótica Visocenter','Coral adulto e infantil da Paróquia São Vicente de Paulo.','Musical de Natal','Gratuito, livre acesso'],
-  ['09','A confirmar','casapn','Abertura da Casa do Papai Noel','Previsão de abertura. Restaurada, com iluminação especial, portal e praça gastronômica.',TOP,'Informações em breve'],
-  ['09','20:00','casapn','Magic Dreams','Pacaembu apresenta · teatro no Lago Igapó I.',PAR,'Informações em breve'],
+  ['09','18:00','casapn','Abertura da Casa do Papai Noel','Restaurada, com iluminação especial, portal e praça gastronômica.',TOP,'Livre acesso'],
+  ['09','20:00','casapn','Espetáculo “O Brilho que Vem do Alto”','Pacaembu apresenta Dreams and Magic, no Lago Igapó I. Jingle e Bell, os Guardiões da Natalândia, percebem que o reino perdeu sua essência e conduzem os personagens de volta ao verdadeiro sentido do Natal.',PAR,'Informações em breve','assets/dreams-magic.jpg'],
   ['09','19:30','otica','Musical de Natal da Ótica Visocenter','Coral Cenário.','Musical de Natal','Gratuito, livre acesso'],
   ['10','Dia todo','','Aniversário de Londrina','A cidade comemora 92 anos em pleno LondriNatal.',TOP,'Em toda a cidade'],
   ['10','20:00','regiaonorte','Show da Boiaderinha','Agroplay apresenta · Zona Norte (local exato a confirmar).',PAR,'Informações em breve'],
@@ -584,7 +585,7 @@ const PARCEIROS = [
   {id:'sicoob', cat:'patro', nome:'Sicoob Ouro Verde', seg:'Cooperativa de crédito'},
   {id:'andrepaulino', cat:'patro', nome:'André Paulino', seg:'Negócios Imobiliários'},
   {id:'ativa', cat:'patro', nome:'Ativa Store', seg:''},
-  {id:'pacaembu', cat:'patro', nome:'Pacaembu', seg:'Construtora', apres:'Apresenta Magic Dreams · 9/12', loc:'casapn'},
+  {id:'pacaembu', cat:'patro', nome:'Pacaembu', seg:'Construtora', apres:'Apresenta “O Brilho que Vem do Alto” · 9/12', loc:'casapn'},
   // apoio
   {id:'sincoval', cat:'apoio', nome:'Sincoval PR', seg:'Londrina e Região'},
   {id:'acirenor', cat:'apoio', nome:'Acirenor', seg:'Associação do Comércio e Indústria da Região Norte'},
@@ -593,7 +594,7 @@ const PARCEIROS = [
 /* Destaques da página Saiba mais */
 const DESTAQUES = [
   {quando:'A PARTIR DE 4/12', titulo:'Calçadão iluminado', texto:'Enfeites nas cinco quadras e trenzinho de passeio. A partir do dia 15, Vila Gastronômica com food trucks.', loc:'calcadao'},
-  {quando:'PREVISÃO 9/12', titulo:'A Casa do Papai Noel está de volta', texto:'No Lago Igapó I. Inaugurada há 30 anos, foi restaurada e ganha iluminação especial, portal e praça gastronômica.', loc:'casapn'},
+  {quando:'9/12 · 18H', titulo:'A Casa do Papai Noel está de volta', texto:'No Lago Igapó I. Inaugurada há 30 anos, foi restaurada e ganha iluminação especial, portal e praça gastronômica.', loc:'casapn'},
   {quando:'15 A 18/12', titulo:'Festival LondriNatal', texto:'Na Praça Gabriel Martins, atrações culturais e shows com grupos como Gato de Botas, Samba da Padaria e Bona Trio.', loc:'gabriel'},
   {quando:'A PARTIR DE 5/12', titulo:'Festa todo dia na Região Norte', texto:'Se não chover: carreata com Papai Noel na Av. Saul Elkind, presépio vivo, pipoca e algodão-doce grátis.', loc:'regiaonorte'},
   {quando:'TODO DEZEMBRO', titulo:'Luzes em vários cantos da cidade', texto:'Lago Igapó II, com feira gastronômica, a praça do Maria Cecília, a praça do Santuário Nossa Senhora Aparecida, na Vila Nova, e rotatórias adotadas por empresas.', loc:'igapo2'},
@@ -608,7 +609,7 @@ const local = id => LOCAIS.find(l=>l.id===id);
 const cores = l => `--cor:${COR[l.cor][0]};${COR[l.cor][1]?'--txt:'+COR[l.cor][1]:''}`;
 const evHTML = (e, comLocal) => { const l=local(e[2]); return `
   <div class="ev"><div class="hora ${/^\d/.test(e[1])?'':'txt'}">${fmtHora(e[1])}</div><div>
-    <h4>${e[3]}</h4><p>${e[4]}</p>
+    ${e[7]?`<img class="ev-foto" src="${e[7]}" alt="${e[3]}" loading="lazy">`:''}<h4>${e[3]}</h4><p>${e[4]}</p>
     ${comLocal?(l?`<p><a data-ir="${l.id}">● ${l.nome}</a></p>`:'<p style="opacity:.7">Local a confirmar</p>'):''}
     <span class="info cat ${e[5]===TOP||e[5]===PAR?'top':''}">${e[5]}</span><span class="info">${e[6]}</span></div></div>`; };
 function porDia(lista, comLocal){
@@ -744,7 +745,7 @@ document.getElementById('destaques').innerHTML = DESTAQUES.map((d,i)=>`
 const cardParc = p=>`
   <div class="logo-card"><div class="img"><img src="assets/parceiros/${p.id}.png" alt="${p.nome}" onerror="this.outerHTML='<span class=nome-logo>${p.nome}</span>'"></div>
     <div class="seg">${p.seg}</div>${p.apres?`<div class="apres" ${p.loc?`data-ir="${p.loc}"`:''}>${p.apres.toUpperCase()}</div>`:''}</div>`;
-['real','patro','apoio'].forEach(c=>{ document.getElementById('logos-'+c).insertAdjacentHTML('beforeend', PARCEIROS.filter(p=>p.cat===c).map(cardParc).join('')); });
+['real','patro','apoio'].forEach(c=>{ document.getElementById('logos-'+c).insertAdjacentHTML(c==='real'?'afterbegin':'beforeend', PARCEIROS.filter(p=>p.cat===c).map(cardParc).join('')); });
 
 /* navegação entre páginas */
 const dias=document.getElementById('dias'), lista=document.getElementById('lista');
