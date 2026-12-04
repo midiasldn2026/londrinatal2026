@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LondriNatal 2026 · Um caminho de luzes · Prefeitura de Londrina</title>
+<meta name="description" content="LondriNatal 2026: mapa e programação do Natal da união em Londrina. Uma realização da Prefeitura de Londrina com parceiros da cidade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  /* ====== ID VISUAL LondriNatal 2026 (Acil) ======
+     vermelho #931919 · verde #0e6545 · laranja #d37b33 · azul #121e38 · creme #e9e5e2 */
+  :root{
+    --verde:#0e6545; --verde-esc:#015025; --vermelho:#931919; --laranja:#d37b33; --azul:#121e38;
+    --vinho:var(--azul); --rosa:var(--laranja);
+    --bege:#ddd5ca; --branco:#e9e5e2; --tinta:#121e38;
+    --display:'Fraunces',Georgia,serif;
+    --mao:'DM Sans',system-ui,sans-serif;
+    --texto:'DM Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--texto);background:var(--branco);color:var(--tinta);overflow:hidden}
+  a{color:inherit}
+
+  /* ---------- topo ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:1000;background:var(--azul)}
+  .barra{height:70px;display:flex;align-items:center;gap:16px;padding:0 22px}
+  .marca{display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+  .marca img{height:40px;display:block}
+  .marca img.ano{height:24px;margin:8px 0 0 4px}
+  .barra .slogan{font:700 12px var(--mao);letter-spacing:.06em;color:var(--laranja);padding-left:16px;border-left:1.5px solid rgba(211,123,51,.35)}
+  nav{display:flex;gap:6px;margin-left:auto}
+  nav button{font:600 15px var(--display);color:var(--branco);background:transparent;border:2px solid rgba(233,229,226,.3);
+    border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
+  nav button:hover{border-color:var(--laranja)}
+  nav button.ativo{background:var(--vermelho);border-color:var(--vermelho)}
+  .faixa{height:22px;display:flex;overflow:hidden}
+  .faixa svg{flex:none;width:22px;height:22px;display:block}
+
+  /* ---------- filtro de dias ---------- */
+  #dias{position:fixed;z-index:900;top:82px;left:330px;right:20px;display:flex;gap:6px;overflow-x:auto;padding:4px;scrollbar-width:none}
+  #dias::-webkit-scrollbar{display:none}
+  #dias button{flex:none;border:0;cursor:pointer;background:var(--branco);color:var(--tinta);border-radius:12px;padding:6px 10px;
+    font:600 16px var(--display);line-height:1;box-shadow:0 3px 10px rgba(18,30,56,.15);text-align:center;min-width:46px}
+  #dias button small{display:block;font:500 10px var(--texto);text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-top:3px}
+  #dias button.ativo{background:var(--vermelho);color:var(--branco)}
+  #dias button.todos{padding:6px 14px;font-size:14px}
+
+  /* ---------- mapa ---------- */
+  #mapa{position:fixed;inset:70px 0 0 0;background:var(--branco)}
+  .leaflet-tile-pane{filter:grayscale(1) sepia(.12) contrast(.88) brightness(1.04)}
+  .leaflet-container{font-family:var(--texto)}
+  .leaflet-control-attribution{background:rgba(233,229,226,.85)!important;font-size:10px}
+  .leaflet-control-zoom{border:0!important;box-shadow:0 4px 14px rgba(18,30,56,.2)!important}
+  .leaflet-control-zoom a{background:var(--verde)!important;color:var(--branco)!important;border-color:rgba(255,255,255,.15)!important}
+
+  .pin{position:relative;width:42px;height:42px;cursor:pointer;transition:opacity .2s}
+  .pin .bola{position:absolute;inset:0;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:var(--cor);
+    box-shadow:0 0 0 3px var(--branco),0 6px 14px rgba(18,30,56,.35);transition:transform .15s}
+  .pin .num{position:absolute;inset:0;display:grid;place-items:center;font:600 17px var(--display);color:var(--txt,var(--branco))}
+  .pin:hover{z-index:5}
+  .pin:hover .bola,.pin.sel .bola{transform:rotate(-45deg) scale(1.15)}
+  .pin.sel .bola{box-shadow:0 0 0 3px var(--branco),0 0 0 6px var(--cor),0 6px 14px rgba(18,30,56,.35)}
+  .pin.apagado{opacity:.25;pointer-events:none}
+  .rotulo{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;
+    font:600 13px var(--display);background:var(--verde);color:var(--branco);padding:3px 10px;border-radius:999px;pointer-events:none}
+  .longe .pin:not(.sel):not(:hover):not(.grande) .rotulo{display:none}
+  .pin.grande{width:58px;height:58px}
+  .pin .num svg{width:20px;height:20px;display:block}
+  .pin .num svg[fill="#fbf6ee"],#lista .n svg[fill="#fbf6ee"]{fill:currentColor}
+  .pin.grande .num svg{width:28px;height:28px}
+  #lista .n svg{width:15px;height:15px;display:block}
+  .legenda{display:flex;flex-direction:column;gap:7px;padding:16px 20px 20px;border-top:1px solid rgba(18,30,56,.08);font-size:12px;color:#596074;background:rgba(211,123,51,.18)}
+  .legenda::before{content:"LEGENDA";font:700 11px var(--mao);letter-spacing:.08em;color:var(--vinho)}
+  .legenda span{display:inline-flex;align-items:center;gap:4px}
+  .legenda span{gap:8px}
+  .legenda svg{width:14px;height:14px;color:var(--verde);flex:none}
+  .pin.grande .rotulo{background:var(--vermelho);font-size:14px}
+  .pin.grande::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px solid var(--vermelho);animation:pulso 2.2s infinite}
+  @keyframes pulso{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.45);opacity:0}}
+
+  /* ---------- lista lateral ---------- */
+  #lista{position:fixed;z-index:900;top:86px;left:20px;width:296px;max-height:calc(100% - 106px);background:#f6f4f1;
+    border-radius:18px;overflow:auto;box-shadow:0 12px 34px rgba(18,30,56,.2)}
+  #lista{display:flex;flex-direction:column;overflow:hidden!important}
+  #lista .itens{overflow:auto;flex:1;min-height:0}
+  #lista .cab{padding:18px 20px 12px;background:var(--verde);position:relative;flex:none}
+  #lista .alca,#lista .seta{display:none}
+  #lista h3{font:600 25px/1 var(--display);color:var(--branco)}
+  #lista .cab p{font:700 11px var(--mao);letter-spacing:.1em;color:var(--laranja);margin-top:6px}
+  #lista button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;
+    border-top:1px solid rgba(18,30,56,.08);color:var(--tinta);padding:11px 20px;cursor:pointer;font:600 14px var(--texto)}
+  #lista button:hover,#lista button.sel{background:rgba(211,123,51,.35)}
+  #lista button.apagado{opacity:.35}
+  #lista .n{flex:none;width:30px;height:30px;border-radius:50% 50% 50% 6px;display:grid;place-items:center;background:var(--cor);
+    color:var(--txt,var(--branco));font:600 14px var(--display)}
+  #lista button small{display:block;font-weight:400;font-size:12px;opacity:.6;margin-top:2px}
+
+  /* lista recolhível (desktop) */
+  #abaLista{display:none}
+  @media (min-width:761px){
+    #lista{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+    #dias{transition:left .32s cubic-bezier(.2,.8,.2,1)}
+    #abaLista{display:grid;place-items:center;position:fixed;z-index:901;top:104px;left:316px;width:32px;height:60px;padding:0;border:0;
+      border-radius:0 14px 14px 0;background:var(--azul);color:var(--branco);cursor:pointer;box-shadow:4px 6px 16px rgba(18,30,56,.22);
+      transition:left .32s cubic-bezier(.2,.8,.2,1),background .2s}
+    #abaLista:hover{background:var(--vermelho)}
+    #abaLista svg{width:20px;height:20px;transition:transform .32s}
+    body.lista-fechada #lista{transform:translateX(calc(-100% - 24px))}
+    body.lista-fechada #abaLista{left:0}
+    body.lista-fechada #abaLista svg{transform:rotate(180deg)}
+    body.lista-fechada #dias{left:48px}
+  }
+
+  /* ---------- painel ---------- */
+  #painel{position:fixed;z-index:1100;top:70px;right:0;bottom:0;width:450px;max-width:100%;background:var(--branco);
+    transform:translateX(105%);transition:transform .35s ease;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(18,30,56,.25)}
+  #painel.aberto{transform:none}
+  .p-capa{position:relative;flex:none;background:var(--cor);color:var(--txt,var(--branco))}
+  .p-foto{height:190px;background:center/cover no-repeat}
+  .p-padrao{display:flex;height:64px;overflow:hidden}
+  .p-padrao svg{flex:none;width:64px;height:64px;display:block}
+  .p-txt{padding:20px 28px 24px}
+  .p-capa .tag{display:inline-block;font:700 11px var(--mao);letter-spacing:.08em;background:var(--branco);color:var(--vinho);
+    padding:3px 12px 2px;border-radius:999px;margin-bottom:10px}
+  .p-capa h2{font:600 32px/1.05 var(--display)}
+  .p-capa p{font-size:13px;opacity:.85;margin-top:8px}
+  .p-capa .aprox{display:inline-block;margin-top:8px;font-size:11px;background:rgba(0,0,0,.18);padding:3px 8px;border-radius:6px}
+  .fechar{position:absolute;z-index:2;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--verde);
+    color:var(--branco);font-size:20px;cursor:pointer;box-shadow:0 0 0 2px var(--branco)}
+  .p-corpo{overflow:auto;padding:8px 28px 40px;flex:1}
+  .sobre-local{margin-top:16px;font-size:14.5px;line-height:1.55;color:#3a4256}
+  .vazio{margin-top:18px;padding:16px;border-radius:14px;background:rgba(211,123,51,.4);font-size:14px;line-height:1.5}
+  .dia{font:600 20px var(--display);color:var(--vinho);margin:22px 0 4px;display:flex;align-items:center;gap:10px}
+  .dia::after{content:"";flex:1;height:2px;background:var(--bege)}
+  .dia.hoje{color:var(--vermelho)}
+  .ev{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed rgba(18,30,56,.18)}
+  .ev .hora{font:600 21px/1.05 var(--display);color:var(--verde)}
+  .ev .hora.txt{font-size:14px;padding-top:3px}
+  .ev h4{font:700 15px var(--texto)}
+  .ev p{font-size:13px;color:#596074;margin-top:3px;line-height:1.4}
+  .ev .info{display:inline-block;margin-top:7px;margin-right:4px;font:600 11px var(--texto);padding:3px 9px;border-radius:999px;background:var(--bege);color:var(--tinta)}
+  .ev .info.cat{background:var(--verde);color:var(--branco)}
+  .ev .info.cat.top{background:var(--vermelho)}
+  .p-acoes{display:flex;gap:10px;margin-top:26px}
+  .p-acoes a,.btn{flex:1;text-align:center;text-decoration:none;font:600 16px var(--display);padding:12px 22px;border-radius:999px;background:var(--vermelho);color:var(--branco);cursor:pointer;border:0;display:inline-block}
+  .p-acoes a.sec,.btn.sec{background:transparent;border:2px solid var(--verde);color:var(--verde)}
+
+  /* ---------- páginas (programação, saiba mais, parceiros) ---------- */
+  .pagina{position:fixed;inset:70px 0 0 0;z-index:950;background:var(--branco);overflow:auto;display:none}
+  .pagina.aberto{display:block}
+  .wrap{max-width:960px;margin:0 auto}
+  .hero{background:var(--verde);color:var(--branco);padding:56px 24px 50px;position:relative;overflow:hidden}
+  .hero .wrap{position:relative;z-index:1}
+  .hero .kicker{font:700 14px var(--mao);letter-spacing:.14em;color:var(--laranja)}
+  .hero h1{font:600 54px/1.02 var(--display);margin-top:8px;max-width:640px}
+  .hero .lead{font-size:18px;line-height:1.55;max-width:560px;margin-top:18px;opacity:.92}
+  .hero .grade{position:absolute;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(4,90px);grid-auto-rows:90px}
+  .hero .grade svg{width:90px;height:90px;display:block}
+  .hero.vermelho{background:var(--vermelho)}
+  .corpo{padding:10px 24px 90px}
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 6px}
+  .filtros button{font:600 15px var(--display);background:transparent;color:var(--verde);border:2px solid var(--verde);border-radius:999px;padding:6px 15px;cursor:pointer}
+  .filtros button.ativo{background:var(--verde);color:var(--branco)}
+  #agenda .ev{background:#fff;border:0;border-radius:16px;padding:16px 18px;margin-bottom:10px;box-shadow:0 2px 0 rgba(18,30,56,.08)}
+  #agenda .ev a{color:var(--vermelho);font-weight:700;font-size:13px;cursor:pointer;text-decoration:none}
+  #agenda .ev a:hover{text-decoration:underline}
+  .fonte{margin-top:30px;font-size:12px;opacity:.6}
+
+  /* saiba mais */
+  .sec-t{font:700 13px var(--mao);letter-spacing:.14em;color:var(--vermelho);margin:56px 0 8px}
+  .sec-h{font:600 38px/1.05 var(--display);color:var(--verde);max-width:640px}
+  .texto{font-size:17px;line-height:1.65;color:#3a4256;max-width:640px;margin-top:16px}
+  .numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  .numero{border-radius:20px;padding:22px 20px;background:var(--cor);color:var(--txt,var(--branco))}
+  .numero b{display:block;font:600 46px/1 var(--display)}
+  .numero span{display:block;font-size:14px;line-height:1.4;margin-top:8px;opacity:.92}
+  .destaques{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:26px}
+  .card{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 0 rgba(18,30,56,.08);display:flex;flex-direction:column}
+  .card .topo{display:flex;height:70px}
+  .card .topo svg{flex:none;width:70px;height:70px;display:block}
+  .card .in{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
+  .card .quando{font:700 12px var(--mao);letter-spacing:.08em;color:var(--vermelho)}
+  .card h3{font:600 24px/1.1 var(--display);color:var(--verde);margin-top:4px}
+  .card p{font-size:14px;line-height:1.55;color:#4a5165;margin-top:8px;flex:1}
+  .card a{margin-top:14px;font:600 15px var(--display);color:var(--vermelho);cursor:pointer;text-decoration:none}
+  .uniao{margin-top:64px;border-radius:28px;background:var(--vermelho);color:var(--branco);padding:56px 40px;text-align:center;position:relative;overflow:hidden}
+  .uniao .aspas{font:600 44px/1.1 var(--display);max-width:720px;margin:0 auto}
+  .uniao p{font-size:17px;line-height:1.6;max-width:560px;margin:18px auto 0;opacity:.95}
+  .uniao .acoes{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .uniao .btn{flex:none;background:var(--branco);color:var(--vermelho)}
+  .uniao .btn.sec{background:transparent;border:2px solid var(--branco);color:var(--branco)}
+  .logo-pref{height:96px;width:auto;display:block}
+  .pref-lado{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .insta{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--verde);color:var(--branco);
+    font:600 15px var(--display);text-decoration:none;transition:background .2s}
+  .insta:hover{background:var(--vermelho)}
+  .insta svg{width:18px;height:18px}
+  .instit{margin-top:56px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;border:2px solid var(--bege);border-radius:24px;padding:28px 30px}
+  .selo-pref{width:150px;height:150px;border-radius:50%;background:var(--verde);color:var(--branco);display:grid;place-items:center;text-align:center;
+    font:600 14px/1.15 var(--display);padding:18px}
+  .selo-pref b{display:block;font-size:22px;margin-top:4px}
+  .orgaos{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .orgaos span{font:600 13px var(--texto);background:var(--bege);padding:6px 12px;border-radius:999px}
+
+  /* parceiros */
+  .logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:26px}
+  .logo-card{background:#fff;border-radius:20px;box-shadow:0 2px 0 rgba(18,30,56,.08);padding:22px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .logo-card .img{height:84px;width:100%;display:grid;place-items:center}
+  .logo-card img{max-height:70px;max-width:85%;object-fit:contain}
+  .logo-card .nome-logo{font:600 26px/1 var(--display);color:var(--verde)}
+  .logo-card .seg{font-size:12px;opacity:.6;margin-top:10px}
+  .logo-card .apres{margin-top:10px;font:700 11px var(--mao);letter-spacing:.06em;color:var(--vinho);cursor:pointer}
+  .logo-card.real{grid-column:1/-1;flex-direction:row;gap:26px;text-align:left;padding:26px 30px;background:var(--verde);color:var(--branco)}
+  .logos.realiz{grid-template-columns:2fr 1fr}
+  .logos.realiz .logo-card.real{grid-column:auto}
+  .logos.realiz .logo-card:not(.real){justify-content:center}
+  .logo-card.real .nome-logo{color:var(--branco);font-size:32px}
+  .logo-card.real .orgaos span{color:var(--tinta)}
+  .tambem{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tambem div{border-radius:20px;padding:24px;background:var(--cor);color:var(--txt,var(--branco))}
+  .tambem h4{font:600 24px var(--display)}
+  .tambem p{font-size:14px;line-height:1.5;margin-top:6px;opacity:.9}
+
+  footer.rodape{background:var(--azul);color:var(--branco);padding:34px 24px;margin-top:70px}
+  footer.rodape .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;opacity:.9}
+  footer.rodape b{font:600 18px var(--display)}
+
+  .aviso{position:fixed;z-index:900;left:20px;bottom:20px;max-width:296px;font-size:11px;line-height:1.4;
+    background:var(--vermelho);color:var(--branco);padding:9px 13px;border-radius:12px}
+
+  /* ---------- celular ---------- */
+  @media (max-width:860px){
+    .barra .slogan{display:none}
+    .numeros{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:760px){
+    .barra{padding:0 12px;gap:8px;height:62px}
+    .marca img{height:30px}
+    .marca img.ano{height:18px;margin-top:6px}
+    nav{overflow-x:auto;scrollbar-width:none;gap:4px}
+    nav::-webkit-scrollbar{display:none}
+    nav button{padding:5px 10px;font-size:13px}
+    #mapa,#painel,.pagina{top:62px}
+    #dias{top:72px;left:10px;right:10px}
+    #lista{top:auto;bottom:0;left:0;right:0;width:auto;max-height:none;height:var(--h,42vh);border-radius:20px 20px 0 0;
+      transition:height .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(18,30,56,.22)}
+    #lista.arrastando{transition:none}
+    #lista .cab{padding:16px 18px 10px;display:flex;align-items:center;gap:10px;touch-action:none;cursor:grab;user-select:none}
+    #lista .cab-txt{flex:1}
+    #lista .alca{display:block;position:absolute;top:6px;left:50%;width:40px;height:4px;border-radius:4px;background:rgba(233,229,226,.45);transform:translateX(-50%)}
+    #lista .seta{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--branco);color:var(--verde);cursor:pointer;padding:0}
+    #lista .seta svg{width:20px;height:20px;transition:transform .25s;transform:rotate(180deg)}
+    #lista.min .seta svg{transform:none}
+    #lista.min .cab p{display:none}
+    #lista.min .cab{padding-bottom:14px}
+    #painel{top:auto;height:84%;width:100%;border-radius:20px 20px 0 0;transform:translateY(105%);overflow:hidden}
+    #painel.aberto{transform:none}
+    .p-foto{height:140px}
+    .aviso{display:none}
+    .hero{padding:40px 20px 36px}
+    .hero h1{font-size:36px}
+    .hero .grade{opacity:.2}
+    .sec-h{font-size:30px}
+    .uniao{padding:40px 22px}
+    .uniao .aspas{font-size:30px}
+    .instit{grid-template-columns:1fr;justify-items:start}
+    .logo-pref{height:70px}
+    .pref-lado{align-items:flex-start}
+    .tambem{grid-template-columns:1fr}
+    .logo-card.real{flex-direction:column;text-align:center}
+    .logos.realiz{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="barra">
+    <a class="marca" data-ir-pag="mapa" aria-label="LondriNatal 2026 — início">
+      <img src="assets/logo-claro-h.svg" alt="LondriNatal"><img class="ano" src="assets/ano-2026-claro.png" alt="2026">
+    </a>
+    <nav>
+      <button data-pag="mapa" class="ativo">Mapa</button>
+      <button data-pag="agenda">Programação</button>
+      <button data-pag="sobre">Saiba mais</button>
+      <button data-pag="parceiros">Parceiros</button>
+    </nav>
+  </div>
+</header>
+
+<div id="mapa"></div>
+<div id="dias"></div>
+
+<aside id="lista">
+  <div class="cab" id="listaCab">
+    <span class="alca"></span>
+    <div class="cab-txt"><h3>Onde tem Natal</h3><p>ESCOLHA UM LOCAL NO MAPA</p></div>
+    <button class="seta" id="listaSeta" aria-label="Minimizar lista"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="itens" id="itens"></div>
+</aside>
+<button id="abaLista" aria-label="Recolher lista"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<section id="painel" aria-live="polite">
+  <button class="fechar" aria-label="Fechar">×</button>
+  <div class="p-capa" id="pCapa"></div>
+  <div class="p-corpo" id="pCorpo"></div>
+</section>
+
+<!-- ================= PROGRAMAÇÃO ================= -->
+<section class="pagina" id="agenda">
+  <div class="hero">
+    <div class="grade" data-grade="7"></div>
+    <div class="wrap">
+      <div class="kicker">UM CAMINHO DE LUZES</div>
+      <h1>Programação<br>de Natal</h1>
+    </div>
+  </div>
+  <div class="corpo"><div class="wrap">
+    <div class="filtros" id="filtros"></div>
+    <div id="agendaLista"></div>
+    <p class="fonte">Fontes: Calendário Cultural de Dezembro 2026 (Secretaria Municipal de Cultura) e comunicação oficial da Prefeitura de Londrina. Programação sujeita a alterações.</p>
+  </div></div>
+</section>
+
+<!-- ================= SAIBA MAIS ================= -->
+<section class="pagina" id="sobre">
+  <div class="hero">
+    <div class="grade" data-grade="21"></div>
+    <div class="wrap">
+      <div class="kicker">LONDRINATAL 2026 · PREFEITURA DE LONDRINA</div>
+      <h1>O Natal da união é de quem vive Londrina.</h1>
+      <p class="lead">Em dezembro, a cidade inteira se acende. Do Calçadão aos distritos rurais, Londrina se reúne para celebrar o que tem de mais bonito: estar junto.</p>
+    </div>
+  </div>
+
+  <div class="corpo"><div class="wrap">
+    <div class="sec-t">UM NATAL FEITO A MUITAS MÃOS</div>
+    <h2 class="sec-h">Quando cada um faz a sua parte, a cidade inteira brilha.</h2>
+    <p class="texto">O LondriNatal nasce do encontro. A Prefeitura, a Acil, o comércio, empresas, artistas e instituições somaram forças para levar luz, música, comida e festa a todas as regiões da cidade. A iniciativa privada já soma mais de R$ 1 milhão investidos. Agora só falta você.</p>
+    <p class="texto">É a família reunida na praça, as crianças encantadas com as luzes, pais e avós celebrando lado a lado. É o vizinho que vira plateia, o artista da cidade que sobe ao palco, a rua de sempre que ganha um brilho novo.</p>
+
+    <div class="numeros">
+      <div class="numero" style="--cor:var(--vermelho)"><b>~200</b><span>atividades culturais em dezembro</span></div>
+      <div class="numero" style="--cor:var(--verde)"><b>38</b><span>com o tema de Natal</span></div>
+      <div class="numero" style="--cor:var(--azul)"><b>162</b><span>atividades gratuitas, das 188 já cadastradas</span></div>
+      <div class="numero" style="--cor:var(--laranja)"><b>R$ 1 mi+</b><span>investidos pela iniciativa privada</span></div>
+    </div>
+
+    <div class="sec-t">UM CAMINHO DE LUZES</div>
+    <h2 class="sec-h">Em todas as regiões e nos distritos.</h2>
+    <div class="destaques" id="destaques"></div>
+
+    <div class="uniao">
+      <div class="aspas">Natal é estar junto.</div>
+      <p>Chame quem você ama, escolha um ponto no mapa e venha viver o LondriNatal. A festa é de todo mundo, e fica mais bonita com você nela.</p>
+      <div class="acoes">
+        <a class="btn" data-ir-pag="mapa">Ver o mapa</a>
+        <a class="btn sec" data-ir-pag="agenda">Ver a programação</a>
+      </div>
+    </div>
+
+    <div class="instit">
+      <div>
+        <h3 class="sec-h" style="font-size:36px">LondriNatal 2026</h3>
+        <p class="texto" style="margin-top:8px">Uma realização da Prefeitura de Londrina, por meio de:</p>
+        <div class="orgaos"><span>Codel</span><span>Secretaria Municipal de Cultura</span><span>CMTU</span><span>Londrina Iluminação</span></div>
+      </div>
+      <div class="pref-lado">
+        <img class="logo-pref" src="assets/prefeitura-escuro.png" alt="Prefeitura de Londrina">
+        <a class="insta" href="https://www.instagram.com/prefeituralondrina/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg>
+          @prefeituralondrina</a>
+      </div>
+    </div>
+  </div></div>
+  <footer class="rodape"><div class="wrap"><b>LondriNatal 2026 · Um caminho de luzes</b><span>Prefeitura de Londrina · Programação sujeita a alterações</span></div></footer>
+</section>
+
+<!-- ================= PARCEIROS ================= -->
+<section class="pagina" id="parceiros">
+  <div class="hero vermelho">
+    <div class="grade" data-grade="33"></div>
+    <div class="wrap">
+      <div class="kicker">QUEM FAZ ACONTECER</div>
+      <h1>Juntos, a cidade brilha mais.</h1>
+      <p class="lead">O LondriNatal só é possível porque muita gente decidiu fazer parte. Nosso muito obrigado a cada parceiro que ajudou a acender o Natal de Londrina.</p>
+    </div>
+  </div>
+  <div class="corpo"><div class="wrap">
+    <div class="sec-t">REALIZAÇÃO</div>
+    <div class="logos realiz" id="logos-real">
+      <div class="logo-card real">
+        <div class="img" style="width:300px;max-width:100%;height:auto;flex:none"><img src="assets/parceiros/prefeitura.png" alt="Prefeitura de Londrina" style="max-height:80px;max-width:100%" onerror="this.outerHTML='<span class=nome-logo>Prefeitura de Londrina</span>'"></div>
+        <div>
+          <p style="font-size:15px;line-height:1.55;opacity:.92">A Prefeitura de Londrina realiza o LondriNatal por meio de:</p>
+          <div class="orgaos"><span>Codel</span><span>Secretaria Municipal de Cultura</span><span>CMTU</span><span>Londrina Iluminação</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-t">PATROCÍNIO</div>
+    <div class="logos" id="logos-patro"></div>
+
+    <div class="sec-t">APOIO</div>
+    <div class="logos" id="logos-apoio"></div>
+
+    <div class="sec-t">E TAMBÉM</div>
+    <div class="tambem">
+      <div style="--cor:var(--verde)"><h4>Empresas que adotaram espaços</h4><p>Praças e rotatórias da cidade ganharam luz e cuidado graças às empresas que adotaram esses espaços.</p></div>
+      <div style="--cor:var(--laranja)"><h4>Artistas do Promic</h4><p>Os artistas apoiados pelo Programa Municipal de Incentivo à Cultura levam música, teatro e alegria a todas as regiões.</p></div>
+    </div>
+  </div></div>
+  <footer class="rodape"><div class="wrap"><b>LondriNatal 2026 · Um caminho de luzes</b><span>Prefeitura de Londrina · Programação sujeita a alterações</span></div></footer>
+</section>
+
+<div class="aviso"><b>RASCUNHO</b> — conferir programação, horários, posições e logos antes de publicar.</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =====================================================================
+   PADRÕES da ID 2026 (árvore em camadas, bola, selo, pontos, anel, estrela)
+   ===================================================================== */
+const PAL = {verde:'#0e6545',vermelho:'#931919',laranja:'#d37b33',azul:'#121e38',creme:'#e9e5e2'};
+const FORMAS = {
+  // árvore de triângulos sobrepostos, com estrela laranja (KV 1)
+  arvore:(f,bg)=>`<path d="M50 22L84 86H16Z" fill="${f}"/><path d="M50 38L78 86H22Z" fill="#000" opacity=".22"/><path d="M50 54L72 86H28Z" fill="#000" opacity=".22"/><path d="M50 8l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.8-7 3.8 1.5-7.5-5.5-5 7.5-1z" fill="${f===PAL.laranja?PAL.creme:PAL.laranja}"/>`,
+  // bola de Natal com tampa laranja e fio (KV 4)
+  bola:(f,bg)=>`<path d="M50 0V22" stroke="${PAL.azul===bg?PAL.creme:PAL.azul}" stroke-width="2"/><circle cx="50" cy="60" r="30" fill="${f}"/><rect x="42" y="22" width="16" height="12" rx="2" fill="${f===PAL.laranja?PAL.creme:PAL.laranja}"/>`,
+  // selo postal com bordas recortadas (KV 2)
+  selo:(f,bg)=>{let c='';for(let k=0;k<4;k++){const p=17+k*22;c+=`<circle cx="${p}" cy="12" r="6" fill="${bg}"/><circle cx="${p}" cy="88" r="6" fill="${bg}"/><circle cx="12" cy="${p}" r="6" fill="${bg}"/><circle cx="88" cy="${p}" r="6" fill="${bg}"/>`;}
+    return `<rect x="12" y="12" width="76" height="76" fill="${f}"/>${c}<circle cx="50" cy="50" r="12" fill="${bg}"/>`;},
+  // pontos que vazam da borda (KV 2)
+  pontos:(f,bg)=>`<circle cx="18" cy="16" r="20" fill="${f}"/><circle cx="64" cy="58" r="16" fill="${f}"/><circle cx="96" cy="100" r="18" fill="${f}"/>`,
+  // anel grosso, como o "0" do 2026 (KV 3)
+  anel:(f,bg)=>`<ellipse cx="50" cy="50" rx="27" ry="33" transform="rotate(28 50 50)" fill="none" stroke="${f}" stroke-width="13"/>`,
+  estrela:(f,bg)=>`<path d="M50 14l9.5 19.5 21.5 3-15.5 15 3.7 21.5L50 62.8 30.8 73l3.7-21.5L19 36.5l21.5-3z" fill="${f}"/>`,
+  meio:(f,bg)=>`<path d="M0 100A50 50 0 0 1 100 100Z" fill="${f}"/>`,
+  quarto:(f,bg)=>`<path d="M0 0H100A100 100 0 0 1 0 100Z" fill="${f}"/>`
+};
+const NOMES = Object.keys(FORMAS), CORES = Object.keys(PAL);
+function tile(i, seed=0){
+  const r = n => Math.abs((Math.sin((i+1)*12.9898+(seed+1)*78.233+n)*43758.5453)%1);
+  const bg = CORES[Math.floor(r(1)*CORES.length)];
+  let fg = CORES[Math.floor(r(2)*CORES.length)]; if(fg===bg) fg = bg==='verde'?'vermelho':'verde';
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${PAL[bg]}"/>${FORMAS[NOMES[Math.floor(r(3)*NOMES.length)]](PAL[fg],PAL[bg])}</svg>`;
+}
+const tiles = (n,seed) => Array.from({length:n},(_,i)=>tile(i,seed)).join('');
+document.querySelectorAll('[data-grade]').forEach(g=>g.innerHTML=tiles(16,+g.dataset.grade));
+
+/* =====================================================================
+   DADOS — edite aqui (depois isso pode vir de uma planilha)
+   ===================================================================== */
+const ICONES = {
+  casa:'<svg viewBox="0 0 100 100" fill="#fbf6ee"><path d="M50 14 88 46H78V88H22V46H12Z"/><rect x="64" y="20" width="10" height="20"/><rect x="42" y="60" width="16" height="28" rx="8" style="fill:var(--cor)"/></svg>',
+  arvore:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 16 80 56H66L86 86H14L34 56H20Z"/><rect x="44" y="84" width="12" height="10"/></svg>',
+  estrela:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 10 62 34 88 36 68 54 74 82 50 68 26 82 32 54 12 36 38 34Z"/></svg>',
+  bola:'<svg viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="60" r="30"/><rect x="42" y="20" width="16" height="12" rx="3"/><path d="M26 56q24 12 48 0" stroke="var(--cor)" stroke-width="5" fill="none" style="stroke:var(--cor)"/></svg>',
+  presente:'<svg viewBox="0 0 100 100" fill="currentColor"><rect x="16" y="40" width="68" height="46" rx="4"/><rect x="12" y="30" width="76" height="14" rx="3"/><rect x="45" y="30" width="10" height="56" style="fill:var(--cor)"/><path d="M50 30C40 14 24 18 30 28M50 30C60 14 76 18 70 28" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/></svg>',
+  museu:'<svg viewBox="0 0 24 24" fill="#fbf6ee"><path d="M12 2 2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>',
+  sino:'<svg viewBox="0 0 100 100" fill="currentColor"><path d="M24 70Q24 24 50 24T76 70Z"/><rect x="16" y="67" width="68" height="9" rx="4.5"/><circle cx="50" cy="83" r="7"/></svg>'
+};
+const COR = {verde:['var(--verde)'],vermelho:['var(--vermelho)'],vinho:['var(--azul)'],bege:['var(--azul)'],rosa:['var(--laranja)']};
+
+const LOCAIS = [
+  {id:'casapn', icone:'casa', nome:'Casa do Papai Noel', cor:'vermelho', tag:'CASA DO PAPAI NOEL', end:'Lago Igapó I', lat:-23.33650, lng:-51.15350, aprox:true,
+   sobre:'Inaugurada há 30 anos, a Casa do Papai Noel foi restaurada e volta a ser a casa do bom velhinho, com iluminação especial, portal e praça gastronômica.'},
+  {id:'museu', icone:'museu', nome:'Museu Histórico de Londrina', cor:'verde', foto:'assets/museu.webp', tag:'MUSEU',
+   end:'Rua Benjamin Constant, 900 · antiga estação ferroviária', lat:-23.30824, lng:-51.15958},
+  {id:'calcadao', icone:'bola', nome:'Calçadão de Londrina', cor:'verde', tag:'CALÇADÃO ILUMINADO', end:'Av. Paraná · Centro', lat:-23.31094, lng:-51.16065,
+   sobre:'Enfeites nas cinco quadras e trenzinho de passeio. A partir de 15/12, Vila Gastronômica com food trucks.'},
+  {id:'gabriel', icone:'estrela', nome:'Praça Gabriel Martins', cor:'vermelho', tag:'FESTIVAL LONDRINATAL', end:'Centro', lat:-23.31114, lng:-51.16121,
+   sobre:'De 15 a 18 de dezembro, o Festival LondriNatal reúne atrações culturais e shows.'},
+  {id:'regiaonorte', icone:'arvore', nome:'Festa da Região Norte', cor:'vinho', tag:'TODO DIA', end:'Av. Saul Elkind · Zona Norte', lat:-23.25859, lng:-51.14744, aprox:true,
+   sobre:'A partir de 5/12, se não chover: carreata com Papai Noel na Av. Saul Elkind, presépio vivo, pipoca e algodão-doce grátis.'},
+  {id:'santuario', icone:'presente', nome:'Santuário N. Sra. Aparecida', cor:'rosa', tag:'MINI MUNDO DE NATAL', end:'Rua Grajaú, 257 · Vila Nova', lat:-23.29725, lng:-51.16531},
+  {id:'tres', icone:'estrela', nome:'Praça dos Três Poderes', cor:'bege', tag:'BALLET AÉREO', end:'Centro Cívico', lat:-23.33500, lng:-51.15090, aprox:true},
+  {id:'igapo2', icone:'bola', nome:'Lago Igapó II', cor:'verde', tag:'LUZES DE NATAL', end:'Perto da Av. Higienópolis', lat:-23.32550, lng:-51.17000, aprox:true,
+   sobre:'Iluminação de Natal e feira gastronômica à beira do lago.'},
+  {id:'otica', icone:'sino', nome:'Ótica Visocenter', cor:'vermelho', tag:'MUSICAL DE NATAL', end:'Av. Higienópolis, 297', lat:-23.31720, lng:-51.16380, aprox:true},
+  {id:'ourover', icone:'sino', nome:'Cine Teatro Ouro Verde', cor:'vinho', tag:'CONCERTO', end:'Rua Maranhão, 85', lat:-23.31046, lng:-51.15816},
+  {id:'royal', icone:'arvore', nome:'Royal Plaza Shopping', cor:'rosa', tag:'NATAL PARA TODOS', end:'Rua Mato Grosso, 310', lat:-23.31148, lng:-51.15675},
+  {id:'unipros', icone:'sino', nome:'Unipros Educação', cor:'bege', tag:'RECITAL', end:'Av. Rio de Janeiro, 221', lat:-23.31079, lng:-51.15880},
+  {id:'aml', icone:'sino', nome:'AML Cultural', cor:'verde', tag:'CONCERTO', end:'Rua Maestro Egídio Camargo do Amaral, 130', lat:-23.31298, lng:-51.15809},
+  {id:'mal', icone:'sino', nome:'Museu de Arte de Londrina', cor:'rosa', tag:'CONCERTO', end:'Rua Sergipe, 640', lat:-23.30962, lng:-51.15927},
+  {id:'presb', icone:'estrela', nome:'Igreja Presbiteriana Central', cor:'vinho', tag:'ESPETÁCULO', end:'Rua João XXIII, 401', lat:-23.31058, lng:-51.17495},
+  {id:'vascular', icone:'estrela', nome:'Hospital Vascular de Londrina', cor:'bege', tag:'CANTATA', end:'Av. Maringá, 2655 (em frente)', lat:-23.31682, lng:-51.17710},
+  {id:'palhano', icone:'arvore', nome:'Feira da Palhano', cor:'vermelho', tag:'NATAL PARA TODOS', end:'Praça dos Pioneiros · Rua Tereza Zanetti Lopes, 500', lat:-23.32662, lng:-51.18405},
+  {id:'lourdes', icone:'estrela', nome:'Paróquia N. Sra. de Lourdes', cor:'verde', tag:'CANTATA', end:'Rua Santo Estevam, 70 · Vila Siam', lat:-23.31882, lng:-51.14445},
+  {id:'arel', icone:'arvore', nome:'AREL', cor:'rosa', tag:'NATAL PARA TODOS', end:'Rua Henrique Dias, 567', lat:-23.33441, lng:-51.15588},
+  {id:'arthur', icone:'presente', nome:'Parque Arthur Thomas', cor:'verde', tag:'OFICINA', end:'Centro de Educação Ambiental · Rua da Natureza, 155', lat:-23.34564, lng:-51.13530},
+  {id:'camelodromo', icone:'arvore', nome:'Camelódromo Zona Sul', cor:'vinho', tag:'NATAL PARA TODOS', end:'Av. Guilherme de Almeida, 250 · Pq. Ouro Branco', lat:-23.36024, lng:-51.14828},
+  {id:'norteshop', icone:'estrela', nome:'Londrina Norte Shopping', cor:'vermelho', tag:'CANTATAS', end:'Av. Américo Deolindo Garla, 224', lat:-23.28594, lng:-51.15231},
+  {id:'sesc', icone:'arvore', nome:'Sesc Zona Norte', cor:'bege', tag:'NATAL PARA TODOS', end:'Av. Saul Elkind, 1555', lat:-23.25820, lng:-51.15399},
+  {id:'josop', icone:'estrela', nome:'Paróquia São José Operário', cor:'rosa', tag:'CANTATA', end:'Av. Ruy Virmond Carnasciali, 486', lat:-23.26600, lng:-51.16000, aprox:true},
+  {id:'saoluiz', icone:'arvore', nome:'Distrito de São Luiz', cor:'verde', tag:'NATAL PARA TODOS', end:'Em frente à Igreja Católica · Rua Dom Pedro II, 233', lat:-23.51204, lng:-51.23570, aprox:true},
+];
+
+/* [dia, hora (HH:MM ou texto), local ('' = a confirmar), título, descrição, categoria, acesso] */
+const TOP='Destaque LondriNatal', PAR='Parceiros apresentam';
+const P = [
+  ['03','18:30','santuario','Mini Mundo de Natal','Diariamente às 18h30, a partir de 3/12.',TOP,'Entrada gratuita'],
+  ['04','A confirmar','calcadao','Inauguração da decoração do Calçadão','Enfeites nas cinco quadras e trenzinho de passeio.',TOP,'Livre acesso'],
+  ['04','19:30','arel','Natal para Todos','Coro Voz Viva + Orquestra Corre.','Natal para Todos','Gratuito'],
+  ['04','20:00','aml','Concerto de Natal “Caminhos da Luz”','Com regência de Christopher Whitt.','Concerto','Ingressos via Sympla'],
+  ['05','A confirmar','regiaonorte','Começa a festa na Região Norte','Todo dia, se não chover: carreata com Papai Noel, presépio vivo, pipoca e algodão-doce grátis.',TOP,'Gratuito'],
+  ['05','16:00','royal','Natal para Todos','Coro Voz Viva + Orquestra Corre.','Natal para Todos','Gratuito, livre acesso'],
+  ['05','20:00','palhano','Natal para Todos','Coro Voz Viva + Orquestra Corre.','Natal para Todos','Gratuito, livre acesso'],
+  ['05','20:30','josop','Cantata natalina','Coral da UTFPR-LD.','Cantata','Gratuito, livre acesso'],
+  ['06','16:00','norteshop','Cantata natalina','Coral da UTFPR-LD.','Cantata','Gratuito, livre acesso'],
+  ['06','18:30','ourover','Concerto “O Milagre do Natal”','AVA Grupo Vocal, de São Paulo-SP.','Concerto','Ingresso: 1 kg de alimento não perecível'],
+  ['07','19:30','otica','Musical de Natal da Ótica Visocenter','2ª edição · Grupo Sela.','Musical de Natal','Gratuito, livre acesso'],
+  ['08','19:00','mal','Concerto de Natal','Grupo Vocal Apoena (En)canta.','Concerto','Gratuito, livre acesso'],
+  ['08','19:30','otica','Musical de Natal da Ótica Visocenter','Coral adulto e infantil da Paróquia São Vicente de Paulo.','Musical de Natal','Gratuito, livre acesso'],
+  ['09','A confirmar','casapn','Abertura da Casa do Papai Noel','Previsão de abertura. Restaurada, com iluminação especial, portal e praça gastronômica.',TOP,'Informações em breve'],
+  ['09','20:00','casapn','Magic Dreams','Pacaembu apresenta · teatro no Lago Igapó I.',PAR,'Informações em breve'],
+  ['09','19:30','otica','Musical de Natal da Ótica Visocenter','Coral Cenário.','Musical de Natal','Gratuito, livre acesso'],
+  ['10','Dia todo','','Aniversário de Londrina','A cidade comemora 92 anos em pleno LondriNatal.',TOP,'Em toda a cidade'],
+  ['10','20:00','regiaonorte','Show da Boiaderinha','Agroplay apresenta · Zona Norte (local exato a confirmar).',PAR,'Informações em breve'],
+  ['10','19:30','otica','Musical de Natal da Ótica Visocenter','Coral Gerasons – Instituto Não Me Esqueça.','Musical de Natal','Gratuito, livre acesso'],
+  ['11','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da ACEL.','Musical de Natal','Gratuito, livre acesso'],
+  ['11','20:00','saoluiz','Natal para Todos','Coro Voz Viva + chegada do Papai Noel.','Natal para Todos','Gratuito, livre acesso'],
+  ['12','10:00','calcadao','Natal para Todos','Coro Voz Viva + Orquestra Corre, em frente às Pernambucanas.','Natal para Todos','Gratuito, livre acesso'],
+  ['12','15:00','otica','Musical de Natal da Ótica Visocenter','Coral Bem Coral.','Musical de Natal','Gratuito, livre acesso'],
+  ['12','17:00','','Caravana de Natal','Refriko apresenta.',PAR,'Local e informações em breve'],
+  ['12','19:00','presb','Espetáculo de Natal “O Presente Maior”','Espetáculo musical.','Espetáculo','Gratuito com inscrição antecipada'],
+  ['12','19:00','vascular','Cantata de Natal','Em frente ao Hospital Vascular.','Cantata','Gratuito, livre acesso'],
+  ['12','20:30','lourdes','Cantata natalina','Coral da UTFPR-LD.','Cantata','Gratuito, livre acesso'],
+  ['12','14:00','arthur','Oficina “Natal e Sustentabilidade”','Enfeites com materiais reaproveitados (14h às 16h).','Oficina','Gratuito · inscrições (43) 3372-4768'],
+  ['13','10:00','presb','Espetáculo de Natal “O Presente Maior”','Espetáculo musical.','Espetáculo','Gratuito com inscrição antecipada'],
+  ['13','19:00','presb','Espetáculo de Natal “O Presente Maior”','Espetáculo musical.','Espetáculo','Gratuito com inscrição antecipada'],
+  ['12','20:00','norteshop','Cantata natalina','Coro Vozes.','Cantata','Gratuito, livre acesso'],
+  ['13','19:30','otica','Musical de Natal da Ótica Visocenter','Coral adulto e infantil da Paróquia São Vicente de Paulo.','Musical de Natal','Gratuito, livre acesso'],
+  ['14','14:00','arthur','Oficina “Natal e Sustentabilidade”','Enfeites com materiais reaproveitados (14h às 16h).','Oficina','Gratuito · inscrições (43) 3372-4768'],
+  ['14','19:30','otica','Musical de Natal da Ótica Visocenter','Coral Canto de Luz – Igreja Messiânica.','Musical de Natal','Gratuito, livre acesso'],
+  ['15','A confirmar','calcadao','Vila Gastronômica','Food trucks no Calçadão a partir de 15/12.',TOP,'Livre acesso'],
+  ['15','A confirmar','gabriel','Festival LondriNatal · 1º dia','Atrações culturais e shows com grupos como Gato de Botas, Samba da Padaria e Bona Trio.',TOP,'Programação completa em breve'],
+  ['15','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da UTFPR-LD.','Musical de Natal','Gratuito, livre acesso'],
+  ['16','A confirmar','gabriel','Festival LondriNatal · 2º dia','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['16','14:00','arthur','Oficina “Natal e Sustentabilidade”','Enfeites com materiais reaproveitados (14h às 16h).','Oficina','Gratuito · inscrições (43) 3372-4768'],
+  ['16','19:30','otica','Musical de Natal da Ótica Visocenter','Grupo Selah.','Musical de Natal','Gratuito, livre acesso'],
+  ['17','A confirmar','gabriel','Festival LondriNatal · 3º dia','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['17','19:30','unipros','Recital de Natal da Unipros','Alunos do Ateliê de Violino Nicole Bérgamo.','Concerto','Gratuito, livre acesso'],
+  ['17','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da Paróquia Nossa Senhora das Graças.','Musical de Natal','Gratuito, livre acesso'],
+  ['18','A confirmar','gabriel','Festival LondriNatal · encerramento','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['18','19:30','camelodromo','Natal para Todos','Coro Voz Viva + Orquestra Corre + chegada do Papai Noel.','Natal para Todos','Gratuito, livre acesso'],
+  ['18','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da Igreja Holiness.','Musical de Natal','Gratuito, livre acesso'],
+  ['19','14:00','sesc','Natal para Todos','Coro Voz Viva + Orquestra Corre.','Natal para Todos','Gratuito, livre acesso'],
+  ['19','15:00','otica','Musical de Natal da Ótica Visocenter','Coral da Igreja Holiness.','Musical de Natal','Gratuito, livre acesso'],
+  ['20','16:00','norteshop','Cantata de Natal','Coral da Igreja Batista – Aeroporto.','Cantata','Gratuito, livre acesso'],
+  ['20','20:00','tres','Ballet Aéreo','Instituto A.Yoshii apresenta · Tangará Eventos.',PAR,'Informações em breve'],
+  ['21','19:30','otica','Musical de Natal da Ótica Visocenter','Coral do Movimento Focolares.','Musical de Natal','Gratuito, livre acesso'],
+  ['22','19:30','otica','Musical de Natal da Ótica Visocenter','Quarteto da Escola de Música Sol Maior.','Musical de Natal','Gratuito, livre acesso'],
+  ['23','19:30','otica','Musical de Natal da Ótica Visocenter','Escola de Música Sol Maior.','Musical de Natal','Gratuito, livre acesso'],
+].map(e=>{ e[0]='2026-12-'+e[0]; return e; });
+
+/* Parceiros — o logo entra sozinho se existir assets/parceiros/<id>.png */
+const PARCEIROS = [
+  // realização (Prefeitura fica no card verde, fixo no HTML)
+  {id:'acil', cat:'real', nome:'Acil', seg:'Associação Comercial e Industrial de Londrina'},
+  // patrocínio
+  {id:'ayoshii', cat:'patro', nome:'Instituto A.Yoshii', seg:'', apres:'Apresenta Ballet Aéreo · 20/12', loc:'tres'},
+  {id:'muffato', cat:'patro', nome:'Grupo Muffato', seg:''},
+  {id:'catuai', cat:'patro', nome:'Catuaí Shopping Londrina', seg:''},
+  {id:'plaenge', cat:'patro', nome:'Plaenge | Vanguard', seg:'Construtora'},
+  {id:'amcor', cat:'patro', nome:'Amcor', seg:''},
+  {id:'refriko', cat:'patro', nome:'Refriko', seg:'', apres:'Apresenta Caravana de Natal · 12/12'},
+  {id:'unimed', cat:'patro', nome:'Unimed', seg:''},
+  {id:'sicoob', cat:'patro', nome:'Sicoob Ouro Verde', seg:'Cooperativa de crédito'},
+  {id:'andrepaulino', cat:'patro', nome:'André Paulino', seg:'Negócios Imobiliários'},
+  {id:'ativa', cat:'patro', nome:'Ativa Store', seg:''},
+  {id:'pacaembu', cat:'patro', nome:'Pacaembu', seg:'Construtora', apres:'Apresenta Magic Dreams · 9/12', loc:'casapn'},
+  // apoio
+  {id:'sincoval', cat:'apoio', nome:'Sincoval PR', seg:'Londrina e Região'},
+  {id:'acirenor', cat:'apoio', nome:'Acirenor', seg:'Associação do Comércio e Indústria da Região Norte'},
+];
+
+/* Destaques da página Saiba mais */
+const DESTAQUES = [
+  {quando:'A PARTIR DE 4/12', titulo:'Calçadão iluminado', texto:'Enfeites nas cinco quadras e trenzinho de passeio. A partir do dia 15, Vila Gastronômica com food trucks.', loc:'calcadao'},
+  {quando:'PREVISÃO 9/12', titulo:'A Casa do Papai Noel está de volta', texto:'No Lago Igapó I. Inaugurada há 30 anos, foi restaurada e ganha iluminação especial, portal e praça gastronômica.', loc:'casapn'},
+  {quando:'15 A 18/12', titulo:'Festival LondriNatal', texto:'Na Praça Gabriel Martins, atrações culturais e shows com grupos como Gato de Botas, Samba da Padaria e Bona Trio.', loc:'gabriel'},
+  {quando:'A PARTIR DE 5/12', titulo:'Festa todo dia na Região Norte', texto:'Se não chover: carreata com Papai Noel na Av. Saul Elkind, presépio vivo, pipoca e algodão-doce grátis.', loc:'regiaonorte'},
+  {quando:'TODO DEZEMBRO', titulo:'Luzes em vários cantos da cidade', texto:'Lago Igapó II, com feira gastronômica, a praça do Maria Cecília, a praça do Santuário Nossa Senhora Aparecida, na Vila Nova, e rotatórias adotadas por empresas.', loc:'igapo2'},
+  {quando:'DIARIAMENTE ÀS 18H30', titulo:'Mini Mundo de Natal', texto:'No Santuário Nossa Senhora Aparecida, na Vila Nova. Entrada gratuita.', loc:'santuario'},
+];
+
+/* ===================================================================== */
+const HOJE = new Date().toISOString().slice(0,10);
+const fmtDia = d => { const s=new Date(d+'T12:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}); return (d===HOJE?'Hoje · ':'')+s[0].toUpperCase()+s.slice(1); };
+const fmtHora = h => /^\d\d:\d\d$/.test(h) ? h.replace(':00','h').replace(':','h') : h;
+const local = id => LOCAIS.find(l=>l.id===id);
+const cores = l => `--cor:${COR[l.cor][0]};${COR[l.cor][1]?'--txt:'+COR[l.cor][1]:''}`;
+const evHTML = (e, comLocal) => { const l=local(e[2]); return `
+  <div class="ev"><div class="hora ${/^\d/.test(e[1])?'':'txt'}">${fmtHora(e[1])}</div><div>
+    <h4>${e[3]}</h4><p>${e[4]}</p>
+    ${comLocal?(l?`<p><a data-ir="${l.id}">● ${l.nome}</a></p>`:'<p style="opacity:.7">Local a confirmar</p>'):''}
+    <span class="info cat ${e[5]===TOP||e[5]===PAR?'top':''}">${e[5]}</span><span class="info">${e[6]}</span></div></div>`; };
+function porDia(lista, comLocal){
+  const k=e=>e[0]+(/^\d/.test(e[1])?e[1]:'00');
+  const ord=[...lista].sort((a,b)=>k(a).localeCompare(k(b)));
+  let html='',dia='';
+  ord.forEach(e=>{ if(e[0]!==dia){dia=e[0]; html+=`<div class="dia ${dia===HOJE?'hoje':''}">${fmtDia(dia)}</div>`;} html+=evHTML(e,comLocal); });
+  return html;
+}
+
+/* mapa */
+const mapa = L.map('mapa',{zoomControl:false,minZoom:10,maxZoom:18});
+L.control.zoom({position:'bottomright'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(mapa);
+mapa.setView([-23.318,-51.160],14);
+const ajustaRotulos=()=>mapa.getContainer().classList.toggle('longe',mapa.getZoom()<17);
+mapa.on('zoomend',ajustaRotulos); ajustaRotulos();
+
+const elsPin={}, elsLista={}; let num=0;
+LOCAIS.forEach(l=>{
+  const qtd=P.filter(e=>e[2]===l.id).length;
+  const rot = ICONES[l.icone];
+  const html=`<div class="pin ${l.destaque?'grande':''}" data-id="${l.id}" style="${cores(l)}"><div class="bola"></div><div class="num">${rot}</div><div class="rotulo">${l.nome}</div></div>`;
+  const s=l.destaque?58:42;
+  L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html,iconSize:[s,s],iconAnchor:[s/2,s/2]}),zIndexOffset:l.destaque?1000:0})
+    .addTo(mapa).on('click',()=>abrir(l.id));
+  const b=document.createElement('button'); b.dataset.id=l.id;
+  b.innerHTML=`<span class="n" style="${cores(l)}">${rot}</span><span>${l.nome}<small>${qtd?qtd+(qtd>1?' atrações':' atração'):(l.sobre?'Ponto iluminado':'Programação em breve')} · ${l.tag.toLowerCase()}</small></span>`;
+  b.onclick=()=>abrir(l.id);
+  document.getElementById('itens').appendChild(b);
+  setTimeout(()=>{ elsPin[l.id]=document.querySelector(`.pin[data-id="${l.id}"]`); },0);
+  elsLista[l.id]=b;
+});
+
+document.getElementById('itens').insertAdjacentHTML('beforeend','<div class="legenda" id="legenda"></div>');
+document.getElementById('legenda').innerHTML=[['sino','Concertos e musicais'],['estrela','Cantatas e espetáculos'],['arvore','Natal para Todos'],['bola','Luzes e passeio'],['presente','Oficinas e Mini Mundo']]
+  .map(([i,t])=>`<span>${ICONES[i]}${t}</span>`).join('');
+
+/* lista arrastável no celular */
+(function(){
+  const el=document.getElementById('lista'), cab=document.getElementById('listaCab'), seta=document.getElementById('listaSeta');
+  const celular=()=>window.innerWidth<=760;
+  const hMin=()=>{ const tinha=el.classList.contains('min'); el.classList.add('min'); const h=cab.offsetHeight; if(!tinha) el.classList.remove('min'); return h; };
+  const hMeio=()=>Math.round(innerHeight*0.45), hMax=()=>Math.round(innerHeight*0.82);
+  function definir(h){ el.style.setProperty('--h',h+'px'); const min=h<=hMin()+4; el.classList.toggle('min',min);
+    seta.setAttribute('aria-label',min?'Mostrar lista':'Minimizar lista'); }
+  window.listaMin=()=>{ if(celular()) definir(hMin()); };
+  window.listaAbrir=()=>{ if(celular()) definir(hMeio()); };
+  let y0=0,h0=0,moveu=false,ativo=false;
+  cab.addEventListener('pointerdown',e=>{ if(!celular()) return; ativo=true; moveu=false; y0=e.clientY; h0=el.offsetHeight;
+    el.classList.add('arrastando'); cab.setPointerCapture(e.pointerId); });
+  cab.addEventListener('pointermove',e=>{ if(!ativo) return; const dy=y0-e.clientY; if(Math.abs(dy)>6) moveu=true;
+    if(moveu) el.style.setProperty('--h',Math.max(hMin(),Math.min(hMax(),h0+dy))+'px'); });
+  cab.addEventListener('pointerup',e=>{ if(!ativo) return; ativo=false; el.classList.remove('arrastando');
+    if(!moveu){ el.classList.contains('min')?definir(hMeio()):definir(hMin()); return; }
+    const h=el.offsetHeight, alvos=[hMin(),hMeio(),hMax()];
+    const vel=(y0-e.clientY); let alvo=alvos.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);
+    definir(alvo); });
+  if(celular()) definir(hMeio());
+  addEventListener('resize',()=>{ if(!celular()){ el.classList.remove('min'); el.style.removeProperty('--h'); } });
+})();
+
+/* lista recolhível para a esquerda (desktop) */
+document.getElementById('abaLista').addEventListener('click',e=>{
+  const fechada=document.body.classList.toggle('lista-fechada');
+  e.currentTarget.setAttribute('aria-label',fechada?'Mostrar lista':'Recolher lista');
+});
+
+/* filtro por dia */
+let diaAtual=null;
+const diasUnicos=[...new Set(P.map(e=>e[0]))].sort();
+function renderDias(){
+  document.getElementById('dias').innerHTML=`<button class="todos ${!diaAtual?'ativo':''}" data-d="">Todos os dias</button>`+
+    diasUnicos.map(d=>{ const dt=new Date(d+'T12:00'); const sem=d===HOJE?'hoje':dt.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+      return `<button class="${d===diaAtual?'ativo':''}" data-d="${d}">${dt.getDate()}<small>${sem}</small></button>`; }).join('');
+}
+document.getElementById('dias').onclick=e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  diaAtual=b.dataset.d||null; renderDias();
+  LOCAIS.forEach(l=>{ const tem=!diaAtual||l.destaque||P.some(x=>x[2]===l.id&&x[0]===diaAtual);
+    elsPin[l.id]?.classList.toggle('apagado',!tem); elsLista[l.id].classList.toggle('apagado',!tem); });
+  if(painel.classList.contains('aberto')) abrir(painel.dataset.id,false);
+};
+renderDias();
+
+/* painel */
+const painel=document.getElementById('painel');
+function abrir(id, voar=true){
+  const l=local(id); mostrar('mapa'); painel.dataset.id=id; window.listaMin&&listaMin();
+  const capa=document.getElementById('pCapa'); capa.setAttribute('style',cores(l));
+  capa.innerHTML=(l.foto?`<div class="p-foto" style="background-image:url('${l.foto}')"></div>`
+      :`<div class="p-padrao">${tiles(8,LOCAIS.indexOf(l)+11)}</div>`)
+    +`<div class="p-txt"><span class="tag">${l.tag}</span><h2>${l.nome}</h2><p>${l.end}</p>${l.aprox?'<span class="aprox">Posição no mapa aproximada</span>':''}</div>`;
+  let evs=P.filter(e=>e[2]===id); const total=evs.length;
+  if(diaAtual) evs=evs.filter(e=>e[0]===diaAtual);
+  let corpo = l.sobre?`<p class="sobre-local">${l.sobre}</p>`:'';
+  corpo += total===0
+    ? (l.sobre?'':`<div class="vazio">Ainda não há atrações natalinas confirmadas para este local. A programação entra aqui assim que for confirmada.</div>`)
+    : evs.length===0 ? `<div class="vazio">Nenhuma atração neste dia. <a href="#" onclick="document.querySelector('#dias .todos').click();return false">Ver todos os dias</a></div>`
+    : porDia(evs);
+  corpo += `<div class="p-acoes"><a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}">Como chegar</a>
+    <a class="sec" href="#" onclick="navigator.share?navigator.share({title:'${l.nome} · LondriNatal 2026',url:location.href}):0;return false">Compartilhar</a></div>`;
+  document.getElementById('pCorpo').innerHTML=corpo; document.getElementById('pCorpo').scrollTop=0;
+  painel.classList.add('aberto');
+  document.querySelectorAll('.pin,#lista button').forEach(el=>el.classList.toggle('sel',el.dataset.id===id));
+  if(voar){
+    const z=Math.max(mapa.getZoom(),15), desloc=window.innerWidth>760?[-80,0]:[0,window.innerHeight*0.3];
+    mapa.flyTo(mapa.unproject(mapa.project([l.lat,l.lng],z).subtract(L.point(desloc)),z),z,{duration:.8});
+  }
+}
+function fechar(){ painel.classList.remove('aberto'); document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel')); }
+document.querySelector('.fechar').onclick=fechar;
+mapa.on('click',fechar);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') fechar(); });
+
+/* programação */
+const cats=['Todas',...new Set(P.map(e=>e[5]))];
+let catAtual='Todas';
+function renderAgenda(){
+  document.getElementById('filtros').innerHTML=cats.map(c=>`<button class="${c===catAtual?'ativo':''}" data-c="${c}">${c}</button>`).join('');
+  document.getElementById('agendaLista').innerHTML=porDia(catAtual==='Todas'?P:P.filter(e=>e[5]===catAtual),true);
+}
+document.getElementById('filtros').onclick=e=>{ if(e.target.dataset.c){catAtual=e.target.dataset.c;renderAgenda();} };
+renderAgenda();
+
+/* saiba mais: destaques */
+document.getElementById('destaques').innerHTML = DESTAQUES.map((d,i)=>`
+  <div class="card"><div class="topo">${tiles(6,i*5+40)}</div><div class="in">
+    <div class="quando">${d.quando}</div><h3>${d.titulo}</h3><p>${d.texto}</p>
+    ${d.loc?`<a data-ir="${d.loc}">Ver no mapa →</a>`:''}</div></div>`).join('');
+
+/* parceiros */
+const cardParc = p=>`
+  <div class="logo-card"><div class="img"><img src="assets/parceiros/${p.id}.png" alt="${p.nome}" onerror="this.outerHTML='<span class=nome-logo>${p.nome}</span>'"></div>
+    <div class="seg">${p.seg}</div>${p.apres?`<div class="apres" ${p.loc?`data-ir="${p.loc}"`:''}>${p.apres.toUpperCase()}</div>`:''}</div>`;
+['real','patro','apoio'].forEach(c=>{ document.getElementById('logos-'+c).insertAdjacentHTML('beforeend', PARCEIROS.filter(p=>p.cat===c).map(cardParc).join('')); });
+
+/* navegação entre páginas */
+const dias=document.getElementById('dias'), lista=document.getElementById('lista');
+function mostrar(pag){
+  if(pag!=='mapa') fechar();
+  document.querySelectorAll('.pagina').forEach(p=>p.classList.toggle('aberto',p.id===pag));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.pag===pag));
+  dias.style.display = pag==='mapa'?'':'none';
+  if(pag!=='mapa') document.getElementById(pag).scrollTop=0;
+  if(location.hash.slice(1)!==pag) history.replaceState(null,'','#'+pag);
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-pag],[data-ir-pag]'); if(p){ mostrar(p.dataset.pag||p.dataset.irPag); return; }
+  const ir=e.target.closest('[data-ir]'); if(ir){ abrir(ir.dataset.ir); }
+});
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(['mapa','agenda','sobre','parceiros'].includes(h)) mostrar(h); });
+const inicial=location.hash.slice(1);
+if(['agenda','sobre','parceiros'].includes(inicial)) mostrar(inicial);
+
+</script>
+</body>
+</html>
