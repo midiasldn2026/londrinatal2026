@@ -144,6 +144,8 @@
     color:var(--branco);font-size:20px;cursor:pointer;box-shadow:0 0 0 2px var(--branco)}
   .p-corpo{overflow:auto;padding:8px 28px 40px;flex:1}
   .sobre-local{margin-top:16px;font-size:14.5px;line-height:1.55;color:#3a4256}
+  .link-insta{color:var(--vermelho);font-weight:700;text-decoration:none}
+  .link-insta:hover{text-decoration:underline}
   .vazio{margin-top:18px;padding:16px;border-radius:14px;background:rgba(211,123,51,.4);font-size:14px;line-height:1.5}
   .dia{font:600 20px var(--display);color:var(--vinho);margin:22px 0 4px;display:flex;align-items:center;gap:10px}
   .dia::after{content:"";flex:1;height:2px;background:var(--bege)}
@@ -509,7 +511,8 @@ const LOCAIS = [
   {id:'norteshop', icone:'estrela', nome:'Londrina Norte Shopping', cor:'vermelho', tag:'CANTATAS', end:'Av. Américo Deolindo Garla, 224', lat:-23.28594, lng:-51.15231},
   {id:'sesc', icone:'arvore', nome:'Sesc Zona Norte', cor:'bege', tag:'NATAL PARA TODOS', end:'Av. Saul Elkind, 1555', lat:-23.25820, lng:-51.15399},
   {id:'josop', icone:'estrela', nome:'Paróquia São José Operário', cor:'rosa', tag:'CANTATA', end:'Av. Ruy Virmond Carnasciali, 486', lat:-23.26600, lng:-51.16000, aprox:true},
-  {id:'shalom', icone:'estrela', nome:'Comunidade Shalom', cor:'vinho', tag:'ESPECIAL DE NATAL', end:'Rua Senador Souza Naves · Centro', lat:-23.3200553, lng:-51.1581308},
+  {id:'shalom', icone:'estrela', nome:'Comunidade Shalom', cor:'vinho', tag:'ESPECIAL DE NATAL', end:'Av. Juscelino Kubitscheck, 3130 · Ipiranga', lat:-23.3200553, lng:-51.1581308,
+   insta:'https://www.instagram.com/comunidadeshalom_/'},
   {id:'saoluiz', icone:'arvore', nome:'Distrito de São Luiz', cor:'verde', tag:'NATAL PARA TODOS', end:'Em frente à Igreja Católica · Rua Dom Pedro II, 233', lat:-23.51204, lng:-51.23570, aprox:true},
 ];
 
@@ -713,7 +716,8 @@ function abrir(id, voar=true){
     +`<div class="p-txt"><span class="tag">${l.tag}</span><h2>${l.nome}</h2><p>${l.end}</p>${l.aprox?'<span class="aprox">Posição no mapa aproximada</span>':''}</div>`;
   let evs=P.filter(e=>e[2]===id); const total=evs.length;
   if(diaAtual) evs=evs.filter(e=>e[0]===diaAtual);
-  let corpo = l.sobre?`<p class="sobre-local">${l.sobre}</p>`:'';
+  let corpo = (l.sobre?`<p class="sobre-local">${l.sobre}</p>`:'')
+    + (l.insta?`<p class="sobre-local">Para mais informações, acesse o Instagram: <a class="link-insta" href="${l.insta}" target="_blank" rel="noopener">@${l.insta.replace(/\/$/,'').split('/').pop()}</a></p>`:'');
   corpo += total===0
     ? (l.sobre?'':`<div class="vazio">Ainda não há atrações natalinas confirmadas para este local. A programação entra aqui assim que for confirmada.</div>`)
     : evs.length===0 ? `<div class="vazio">Nenhuma atração neste dia. <a href="#" onclick="document.querySelector('#dias .todos').click();return false">Ver todos os dias</a></div>`
