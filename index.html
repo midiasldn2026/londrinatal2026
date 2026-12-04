@@ -152,7 +152,7 @@
   .ev .hora{font:600 21px/1.05 var(--display);color:var(--verde)}
   .ev .hora.txt{font-size:14px;padding-top:3px}
   .ev h4{font:700 15px var(--texto)}
-  .ev-foto{display:block;width:100%;max-width:520px;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin:2px 0 10px}
+  .ev-foto{display:block;width:auto;height:auto;max-width:min(100%,520px);max-height:380px;border-radius:12px;margin:2px 0 10px}
   .ev p{font-size:13px;color:#596074;margin-top:3px;line-height:1.4}
   .ev .info{display:inline-block;margin-top:7px;margin-right:4px;font:600 11px var(--texto);padding:3px 9px;border-radius:999px;background:var(--bege);color:var(--tinta)}
   .ev .info.cat{background:var(--verde);color:var(--branco)}
@@ -509,6 +509,7 @@ const LOCAIS = [
   {id:'norteshop', icone:'estrela', nome:'Londrina Norte Shopping', cor:'vermelho', tag:'CANTATAS', end:'Av. Américo Deolindo Garla, 224', lat:-23.28594, lng:-51.15231},
   {id:'sesc', icone:'arvore', nome:'Sesc Zona Norte', cor:'bege', tag:'NATAL PARA TODOS', end:'Av. Saul Elkind, 1555', lat:-23.25820, lng:-51.15399},
   {id:'josop', icone:'estrela', nome:'Paróquia São José Operário', cor:'rosa', tag:'CANTATA', end:'Av. Ruy Virmond Carnasciali, 486', lat:-23.26600, lng:-51.16000, aprox:true},
+  {id:'shalom', icone:'estrela', nome:'Comunidade Shalom', cor:'vinho', tag:'ESPECIAL DE NATAL', end:'Rua Senador Souza Naves · Centro', lat:-23.3200553, lng:-51.1581308},
   {id:'saoluiz', icone:'arvore', nome:'Distrito de São Luiz', cor:'verde', tag:'NATAL PARA TODOS', end:'Em frente à Igreja Católica · Rua Dom Pedro II, 233', lat:-23.51204, lng:-51.23570, aprox:true},
 ];
 
@@ -550,19 +551,26 @@ const P = [
   ['14','14:00','arthur','Oficina “Natal e Sustentabilidade”','Enfeites com materiais reaproveitados (14h às 16h).','Oficina','Gratuito · inscrições (43) 3372-4768'],
   ['14','19:30','otica','Musical de Natal da Ótica Visocenter','Coral Canto de Luz – Igreja Messiânica.','Musical de Natal','Gratuito, livre acesso'],
   ['15','A confirmar','calcadao','Vila Gastronômica','Food trucks no Calçadão a partir de 15/12.',TOP,'Livre acesso'],
-  ['15','A confirmar','gabriel','Festival LondriNatal · 1º dia','Atrações culturais e shows com grupos como Gato de Botas, Samba da Padaria e Bona Trio.',TOP,'Programação completa em breve'],
+  ['15','18:30','gabriel','Coral','Abertura do Festival LondriNatal.',TOP,'Livre acesso'],
+  ['15','19:30','gabriel','Show: The Folks','Festival LondriNatal · 1º dia.',TOP,'Livre acesso'],
   ['15','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da UTFPR-LD.','Musical de Natal','Gratuito, livre acesso'],
-  ['16','A confirmar','gabriel','Festival LondriNatal · 2º dia','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['16','18:30','gabriel','Coral do Sesi','Festival LondriNatal · 2º dia.',TOP,'Livre acesso'],
+  ['16','19:30','gabriel','Show: Samba da Padaria','Festival LondriNatal · 2º dia.',TOP,'Livre acesso'],
   ['16','14:00','arthur','Oficina “Natal e Sustentabilidade”','Enfeites com materiais reaproveitados (14h às 16h).','Oficina','Gratuito · inscrições (43) 3372-4768'],
   ['16','19:30','otica','Musical de Natal da Ótica Visocenter','Grupo Selah.','Musical de Natal','Gratuito, livre acesso'],
-  ['17','A confirmar','gabriel','Festival LondriNatal · 3º dia','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['17','18:30','gabriel','Coral da Igreja Messiânica','Festival LondriNatal · 3º dia.',TOP,'Livre acesso'],
+  ['17','19:30','gabriel','Show: Gata de Botas','Festival LondriNatal · 3º dia.',TOP,'Livre acesso'],
   ['17','19:30','unipros','Recital de Natal da Unipros','Alunos do Ateliê de Violino Nicole Bérgamo.','Concerto','Gratuito, livre acesso'],
   ['17','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da Paróquia Nossa Senhora das Graças.','Musical de Natal','Gratuito, livre acesso'],
-  ['18','A confirmar','gabriel','Festival LondriNatal · encerramento','Atrações culturais e shows.',TOP,'Programação completa em breve'],
+  ['18','18:30','gabriel','Coral','Festival LondriNatal · encerramento.',TOP,'Livre acesso'],
+  ['18','19:30','gabriel','Show: Bona Trio','Encerramento do Festival LondriNatal.',TOP,'Livre acesso'],
   ['18','19:30','camelodromo','Natal para Todos','Coro Voz Viva + Orquestra Corre + chegada do Papai Noel.','Natal para Todos','Gratuito, livre acesso'],
   ['18','19:30','otica','Musical de Natal da Ótica Visocenter','Coral da Igreja Holiness.','Musical de Natal','Gratuito, livre acesso'],
   ['19','14:00','sesc','Natal para Todos','Coro Voz Viva + Orquestra Corre.','Natal para Todos','Gratuito, livre acesso'],
   ['19','15:00','otica','Musical de Natal da Ótica Visocenter','Coral da Igreja Holiness.','Musical de Natal','Gratuito, livre acesso'],
+  ['19','20:00','shalom','Especial de Natal “Algo Inesperado”','Espetáculo de Natal da Comunidade Shalom.','Espetáculo','Informações em breve'],
+  ['20','11:00','shalom','Especial de Natal “Algo Inesperado”','Espetáculo de Natal da Comunidade Shalom.','Espetáculo','Informações em breve'],
+  ['20','19:00','shalom','Especial de Natal “Algo Inesperado”','Espetáculo de Natal da Comunidade Shalom.','Espetáculo','Informações em breve'],
   ['20','16:00','norteshop','Cantata de Natal','Coral da Igreja Batista – Aeroporto.','Cantata','Gratuito, livre acesso'],
   ['20','20:00','tres','Ballet Aéreo','Instituto A.Yoshii apresenta · Tangará Eventos.',PAR,'Informações em breve'],
   ['21','19:30','otica','Musical de Natal da Ótica Visocenter','Coral do Movimento Focolares.','Musical de Natal','Gratuito, livre acesso'],
@@ -595,7 +603,7 @@ const PARCEIROS = [
 const DESTAQUES = [
   {quando:'A PARTIR DE 4/12', titulo:'Calçadão iluminado', texto:'Enfeites nas cinco quadras e trenzinho de passeio. A partir do dia 15, Vila Gastronômica com food trucks.', loc:'calcadao'},
   {quando:'9/12 · 18H', titulo:'A Casa do Papai Noel está de volta', texto:'No Lago Igapó I. Inaugurada há 30 anos, foi restaurada e ganha iluminação especial, portal e praça gastronômica.', loc:'casapn'},
-  {quando:'15 A 18/12', titulo:'Festival LondriNatal', texto:'Na Praça Gabriel Martins, atrações culturais e shows com grupos como Gato de Botas, Samba da Padaria e Bona Trio.', loc:'gabriel'},
+  {quando:'15 A 18/12', titulo:'Festival LondriNatal', texto:'Na Praça Gabriel Martins, corais às 18h30 e shows às 19h30: The Folks, Samba da Padaria, Gata de Botas e Bona Trio.', loc:'gabriel'},
   {quando:'A PARTIR DE 5/12', titulo:'Festa todo dia na Região Norte', texto:'Se não chover: carreata com Papai Noel na Av. Saul Elkind, presépio vivo, pipoca e algodão-doce grátis.', loc:'regiaonorte'},
   {quando:'TODO DEZEMBRO', titulo:'Luzes em vários cantos da cidade', texto:'Lago Igapó II, com feira gastronômica, a praça do Maria Cecília, a praça do Santuário Nossa Senhora Aparecida, na Vila Nova, e rotatórias adotadas por empresas.', loc:'igapo2'},
   {quando:'DIARIAMENTE ÀS 18H30', titulo:'Mini Mundo de Natal', texto:'No Santuário Nossa Senhora Aparecida, na Vila Nova. Entrada gratuita.', loc:'santuario'},
