@@ -15,8 +15,8 @@ function juntar(regex, ext, tag) {
   arquivos.forEach((m, i) => { html = html.replace(m[0], () => (i === 0 ? tag(nome) : '')); });
 }
 
-juntar(/<link rel="stylesheet" href="(css\/[^"]+)">/g, 'css', (n) => `<link rel="stylesheet" href="${n}">`);
-juntar(/<script src="(js\/[^"]+)"><\/script>/g, 'js', (n) => `<script src="${n}"></script>`);
+juntar(/<link rel="stylesheet" href="(css\/[^"?]+)(?:\?v=[^"]*)?">/g, 'css', (n) => `<link rel="stylesheet" href="${n}">`);
+juntar(/<script src="(js\/[^"?]+)(?:\?v=[^"]*)?"><\/script>/g, 'js', (n) => `<script src="${n}"></script>`);
 fs.writeFileSync('dist/index.html', html);
 for (const pasta of ['assets', 'vendor']) fs.cpSync(pasta, `dist/${pasta}`, { recursive: true });
 for (const arquivo of ['_headers', 'vercel.json']) fs.copyFileSync(arquivo, `dist/${arquivo}`);
