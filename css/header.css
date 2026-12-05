@@ -1,0 +1,15 @@
+  /* ---------- topo ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:1000;background:var(--azul)}
+  .barra{height:70px;display:flex;align-items:center;gap:16px;padding:0 22px}
+  .marca{display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+  .marca img{height:40px;display:block}
+  .marca img.ano{height:24px;margin:8px 0 0 4px}
+  .barra .slogan{font:700 12px var(--mao);letter-spacing:.06em;color:var(--laranja);padding-left:16px;border-left:1.5px solid rgba(211,123,51,.35)}
+  nav{display:flex;gap:6px;margin-left:auto}
+  nav button{font:600 15px var(--display);color:var(--branco);background:transparent;border:2px solid rgba(233,229,226,.3);
+    border-radius:999px;padding:7px 16px;cursor:pointer;white-space:nowrap}
+  nav button:hover{border-color:var(--laranja)}
+  nav button.ativo{background:var(--vermelho);border-color:var(--vermelho)}
+  .faixa{height:22px;display:flex;overflow:hidden}
+  .faixa svg{flex:none;width:22px;height:22px;display:block}
+

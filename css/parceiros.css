@@ -1,0 +1,19 @@
+  /* parceiros */
+  .logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:26px}
+  .logo-card{background:#fff;border-radius:20px;box-shadow:0 2px 0 rgba(18,30,56,.08);padding:22px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .logo-card .img{height:84px;width:100%;display:grid;place-items:center}
+  .logo-card img{max-height:70px;max-width:85%;object-fit:contain}
+  .logo-card .nome-logo{font:600 26px/1 var(--display);color:var(--verde)}
+  .logo-card .seg{font-size:12px;opacity:.6;margin-top:10px}
+  .logo-card .apres{margin-top:10px;font:700 11px var(--mao);letter-spacing:.06em;color:var(--vinho);cursor:pointer}
+  .logo-card.real{grid-column:1/-1;flex-direction:row;gap:26px;text-align:left;padding:26px 30px;background:var(--verde);color:var(--branco)}
+  .logos.realiz{grid-template-columns:1fr}
+  .logos.realiz .logo-card.real{grid-column:auto}
+  .logos.realiz .logo-card:not(.real){justify-content:center}
+  .logo-card.real .nome-logo{color:var(--branco);font-size:32px}
+  .logo-card.real .orgaos span{color:var(--tinta)}
+  .tambem{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tambem div{border-radius:20px;padding:24px;background:var(--cor);color:var(--txt,var(--branco))}
+  .tambem h4{font:600 24px var(--display)}
+  .tambem p{font-size:14px;line-height:1.5;margin-top:6px;opacity:.9}
+

@@ -1,0 +1,16 @@
+
+  /* ====== ID VISUAL LondriNatal 2026 (Acil) ======
+     vermelho #931919 · verde #0e6545 · laranja #d37b33 · azul #121e38 · creme #e9e5e2 */
+  :root{
+    --verde:#0e6545; --verde-esc:#015025; --vermelho:#931919; --laranja:#d37b33; --azul:#121e38;
+    --vinho:var(--azul); --rosa:var(--laranja);
+    --bege:#ddd5ca; --branco:#e9e5e2; --tinta:#121e38;
+    --display:'Fraunces',Georgia,serif;
+    --mao:'DM Sans',system-ui,sans-serif;
+    --texto:'DM Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--texto);background:var(--branco);color:var(--tinta);overflow:hidden}
+  a{color:inherit}
+

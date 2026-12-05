@@ -1,0 +1,44 @@
+  /* ---------- celular ---------- */
+  @media (max-width:860px){
+    .barra .slogan{display:none}
+    .numeros{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:760px){
+    .barra{padding:0 12px;gap:8px;height:62px}
+    .marca img{height:30px}
+    .marca img.ano{height:18px;margin-top:6px}
+    nav{overflow-x:auto;scrollbar-width:none;gap:4px}
+    nav::-webkit-scrollbar{display:none}
+    nav button{padding:5px 10px;font-size:13px}
+    #mapa,#painel,.pagina{top:62px}
+    #dias{top:72px;left:10px;right:10px}
+    #lista{top:auto;bottom:0;left:0;right:0;width:auto;max-height:none;height:var(--h,42vh);border-radius:20px 20px 0 0;
+      transition:height .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(18,30,56,.22)}
+    #lista.arrastando{transition:none}
+    #lista .cab{padding:16px 18px 10px;display:flex;align-items:center;gap:10px;touch-action:none;cursor:grab;user-select:none}
+    #lista .cab-txt{flex:1}
+    #lista .alca{display:block;position:absolute;top:6px;left:50%;width:40px;height:4px;border-radius:4px;background:rgba(233,229,226,.45);transform:translateX(-50%)}
+    #lista .seta{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--branco);color:var(--verde);cursor:pointer;padding:0}
+    #lista .seta svg{width:20px;height:20px;transition:transform .25s;transform:rotate(180deg)}
+    #lista.min .seta svg{transform:none}
+    #lista.min .cab p{display:none}
+    #lista.min .cab{padding-bottom:14px}
+    #painel{top:auto;height:84%;width:100%;border-radius:20px 20px 0 0;transform:translateY(105%);overflow:hidden}
+    #painel.aberto{transform:none}
+    .p-foto{height:140px}
+    .aviso{display:none}
+    .hero{padding:40px 20px 36px}
+    .hero h1{font-size:36px}
+    .hero .grade{opacity:.2}
+    .sec-h{font-size:30px}
+    .uniao{padding:40px 22px}
+    .uniao .aspas{font-size:30px}
+    .instit{grid-template-columns:1fr;justify-items:start}
+    .logo-pref{height:56px}
+    .logo-acil{height:52px}
+    .logos-real{gap:18px;flex-wrap:wrap}
+    .pref-lado{align-items:flex-start}
+    .tambem{grid-template-columns:1fr}
+    .logo-card.real{flex-direction:column;text-align:center}
+    .logos.realiz{grid-template-columns:1fr}
+  }

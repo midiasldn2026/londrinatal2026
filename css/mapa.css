@@ -1,0 +1,33 @@
+  /* ---------- mapa ---------- */
+  #mapa{position:fixed;inset:70px 0 0 0;background:var(--branco)}
+  .leaflet-tile-pane{filter:saturate(.85) sepia(.12) hue-rotate(-4deg) contrast(.96) brightness(1.03)}
+  .leaflet-container{font-family:var(--texto)}
+  .leaflet-control-attribution{background:rgba(233,229,226,.85)!important;font-size:10px}
+  .leaflet-control-zoom{border:0!important;box-shadow:0 4px 14px rgba(18,30,56,.2)!important}
+  .leaflet-control-zoom a{background:var(--verde)!important;color:var(--branco)!important;border-color:rgba(255,255,255,.15)!important}
+
+  .pin{position:relative;width:42px;height:42px;cursor:pointer;transition:opacity .2s}
+  .pin .bola{position:absolute;inset:0;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:var(--cor);
+    box-shadow:0 0 0 3px var(--branco),0 6px 14px rgba(18,30,56,.35);transition:transform .15s}
+  .pin .num{position:absolute;inset:0;display:grid;place-items:center;font:600 17px var(--display);color:var(--txt,var(--branco))}
+  .pin:hover{z-index:5}
+  .pin:hover .bola,.pin.sel .bola{transform:rotate(-45deg) scale(1.15)}
+  .pin.sel .bola{box-shadow:0 0 0 3px var(--branco),0 0 0 6px var(--cor),0 6px 14px rgba(18,30,56,.35)}
+  .pin.apagado{opacity:.25;pointer-events:none}
+  .rotulo{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;
+    font:600 13px var(--display);background:var(--verde);color:var(--branco);padding:3px 10px;border-radius:999px;pointer-events:none}
+  .longe .pin:not(.sel):not(:hover):not(.grande) .rotulo{display:none}
+  .pin.grande{width:58px;height:58px}
+  .pin .num svg{width:20px;height:20px;display:block}
+  .pin .num svg[fill="#fbf6ee"],#lista .n svg[fill="#fbf6ee"]{fill:currentColor}
+  .pin.grande .num svg{width:28px;height:28px}
+  #lista .n svg{width:15px;height:15px;display:block}
+  .legenda{display:flex;flex-direction:column;gap:7px;padding:16px 20px 20px;border-top:1px solid rgba(18,30,56,.08);font-size:12px;color:#596074;background:rgba(211,123,51,.18)}
+  .legenda::before{content:"LEGENDA";font:700 11px var(--mao);letter-spacing:.08em;color:var(--vinho)}
+  .legenda span{display:inline-flex;align-items:center;gap:4px}
+  .legenda span{gap:8px}
+  .legenda svg{width:14px;height:14px;color:var(--verde);flex:none}
+  .pin.grande .rotulo{background:var(--vermelho);font-size:14px}
+  .pin.grande::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px solid var(--vermelho);animation:pulso 2.2s infinite}
+  @keyframes pulso{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.45);opacity:0}}
+
