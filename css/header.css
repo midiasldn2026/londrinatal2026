@@ -13,3 +13,24 @@
   .faixa{height:22px;display:flex;overflow:hidden}
   .faixa svg{flex:none;width:22px;height:22px;display:block}
 
+
+  /* menu compacto: quando os botões não cabem, fica só o atual + 3 linhas */
+  .hamburguer{display:none;flex:none;width:42px;height:42px;border-radius:12px;border:2px solid rgba(233,229,226,.3);background:transparent;
+    cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .hamburguer span{display:block;width:18px;height:2px;border-radius:2px;background:var(--branco);transition:transform .25s ease,opacity .2s}
+  .hamburguer:hover{border-color:var(--laranja)}
+  .hamburguer:focus-visible,nav button:focus-visible,.gaveta button:focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
+  header.compacto .hamburguer{display:flex}
+  header.compacto nav{overflow:visible}
+  header.compacto nav button:not(.ativo){display:none}
+  header.menu-aberto .hamburguer span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  header.menu-aberto .hamburguer span:nth-child(2){opacity:0}
+  header.menu-aberto .hamburguer span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .gaveta{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;background:var(--azul)}
+  header.menu-aberto .gaveta{grid-template-rows:1fr;box-shadow:0 14px 30px rgba(18,30,56,.35)}
+  .gaveta>div{overflow:hidden;min-height:0}
+  .gaveta-itens{display:flex;flex-direction:column;gap:6px;padding:4px 16px 16px}
+  .gaveta button{font:600 17px var(--display);color:var(--branco);background:rgba(233,229,226,.06);border:2px solid rgba(233,229,226,.2);
+    border-radius:14px;padding:12px 16px;text-align:left;cursor:pointer}
+  .gaveta button:hover{border-color:var(--laranja)}
+  @media (prefers-reduced-motion:reduce){.gaveta,.hamburguer span{transition:none}}

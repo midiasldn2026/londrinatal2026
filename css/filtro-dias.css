@@ -1,9 +1,24 @@
-  /* ---------- filtro de dias ---------- */
-  #dias{position:fixed;z-index:900;top:82px;left:330px;right:20px;display:flex;gap:6px;overflow-x:auto;padding:4px;scrollbar-width:none}
-  #dias::-webkit-scrollbar{display:none}
-  #dias button{flex:none;border:0;cursor:pointer;background:var(--branco);color:var(--tinta);border-radius:12px;padding:6px 10px;
-    font:600 16px var(--display);line-height:1;box-shadow:0 3px 10px rgba(18,30,56,.15);text-align:center;min-width:46px}
-  #dias button small{display:block;font:500 10px var(--texto);text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-top:3px}
-  #dias button.ativo{background:var(--vermelho);color:var(--branco)}
-  #dias button.todos{padding:6px 14px;font-size:14px}
-
+  /* ---------- filtro de dias: um botão que expande a grade de dias ---------- */
+  #dias{position:fixed;z-index:900;top:82px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);display:flex;flex-direction:column;align-items:center}
+  #dias .gatilho{display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:var(--vermelho);color:var(--branco);
+    border-radius:14px;padding:8px 14px 8px 12px;font:600 16px/1.1 var(--display);text-align:left;box-shadow:0 4px 14px rgba(18,30,56,.22);transition:background .2s}
+  #dias .gatilho:hover{background:#7d1414}
+  #dias .gatilho small{display:block;font:600 10px var(--texto);text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:2px}
+  #dias .gatilho>svg{width:22px;height:22px;flex:none}
+  #dias .gatilho .chev{width:18px;height:18px;margin-left:4px;transition:transform .3s ease}
+  #dias.aberto .gatilho .chev{transform:rotate(180deg)}
+  #dias button:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+  #dias .opcoes{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-6px);pointer-events:none;
+    transition:grid-template-rows .3s ease,opacity .2s ease,transform .3s ease;margin-top:8px}
+  #dias.aberto .opcoes{grid-template-rows:1fr;opacity:1;transform:none;pointer-events:auto}
+  #dias .opcoes>div{overflow:hidden;min-height:0}
+  #dias .grade-dias{display:grid;grid-template-columns:repeat(7,48px);gap:6px;padding:10px;background:var(--branco);border-radius:16px;
+    box-shadow:0 12px 32px rgba(18,30,56,.25)}
+  #dias .grade-dias button{border:0;cursor:pointer;background:var(--bege);color:var(--tinta);border-radius:10px;padding:7px 0 6px;
+    font:600 16px var(--display);line-height:1;text-align:center;transition:background .15s}
+  #dias .grade-dias button:hover{background:#d2c8ba}
+  #dias .grade-dias button small{display:block;font:500 10px var(--texto);text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin-top:3px}
+  #dias .grade-dias button.hoje{box-shadow:inset 0 0 0 2px var(--verde)}
+  #dias .grade-dias button.ativo{background:var(--vermelho);color:var(--branco)}
+  #dias .grade-dias .todos{grid-column:1/-1;padding:9px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){#dias .opcoes,#dias .gatilho .chev{transition:none}}

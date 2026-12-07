@@ -14,6 +14,9 @@
   .pin:hover .bola,.pin.sel .bola{transform:rotate(-45deg) scale(1.15)}
   .pin.sel .bola{box-shadow:0 0 0 3px var(--branco),0 0 0 6px var(--cor),0 6px 14px rgba(18,30,56,.35)}
   .pin.apagado{opacity:.25;pointer-events:none}
+  .foco .pin:not(.sel){opacity:.35}
+  .foco .pin:not(.sel):hover{opacity:.85}
+  .foco .pin.sel{z-index:1}
   .rotulo{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;
     font:600 13px var(--display);background:var(--verde);color:var(--branco);padding:3px 10px;border-radius:999px;pointer-events:none}
   .longe .pin:not(.sel):not(:hover):not(.grande) .rotulo{display:none}

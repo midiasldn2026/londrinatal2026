@@ -16,18 +16,22 @@
   #lista button small{display:block;font-weight:400;font-size:12px;opacity:.6;margin-top:2px}
 
   /* lista recolhível (desktop) */
-  #abaLista{display:none}
-  @media (min-width:761px){
+  :root{--larg-lista:min(296px,calc(100vw - 58px))}
+  @media all{
     #lista{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-    #dias{transition:left .32s cubic-bezier(.2,.8,.2,1)}
-    #abaLista{display:grid;place-items:center;position:fixed;z-index:901;top:104px;left:316px;width:32px;height:60px;padding:0;border:0;
+    #abaLista{display:grid;place-items:center;position:fixed;z-index:901;top:104px;left:calc(min(296px,100vw - 58px) + 20px);width:32px;height:60px;padding:0;border:0;
       border-radius:0 14px 14px 0;background:var(--azul);color:var(--branco);cursor:pointer;box-shadow:4px 6px 16px rgba(18,30,56,.22);
       transition:left .32s cubic-bezier(.2,.8,.2,1),background .2s}
     #abaLista:hover{background:var(--vermelho)}
     #abaLista svg{width:20px;height:20px;transition:transform .32s}
     body.lista-fechada #lista{transform:translateX(calc(-100% - 24px))}
-    body.lista-fechada #abaLista{left:0}
+    #abaLista .aba-txt{display:none}
+    body.lista-fechada #abaLista{left:0;height:auto;padding:14px 0 16px;gap:10px;align-content:start;width:38px}
+    body.lista-fechada #abaLista .aba-txt{display:block;writing-mode:vertical-rl;transform:rotate(180deg);
+      font:700 12px var(--texto);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+    body.lista-fechada #abaLista{animation:aba-chama 2.4s ease-in-out 1s 2}
+    @keyframes aba-chama{0%,100%{transform:none}50%{transform:translateX(4px)}}
+    @media (prefers-reduced-motion:reduce){body.lista-fechada #abaLista{animation:none}}
     body.lista-fechada #abaLista svg{transform:rotate(180deg)}
-    body.lista-fechada #dias{left:48px}
   }
 

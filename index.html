@@ -37,18 +37,18 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/base.css?v=0d47a36c">
-<link rel="stylesheet" href="css/header.css?v=d78ac7b3">
-<link rel="stylesheet" href="css/filtro-dias.css?v=cdebc7c5">
-<link rel="stylesheet" href="css/mapa.css?v=ebcf5949">
-<link rel="stylesheet" href="css/lista.css?v=880ca5f9">
-<link rel="stylesheet" href="css/painel.css?v=331adc87">
-<link rel="stylesheet" href="css/paginas.css?v=c1830294">
+<link rel="stylesheet" href="css/header.css?v=97239948">
+<link rel="stylesheet" href="css/filtro-dias.css?v=d5b65d40">
+<link rel="stylesheet" href="css/mapa.css?v=4f3bc1a2">
+<link rel="stylesheet" href="css/lista.css?v=0acc1c20">
+<link rel="stylesheet" href="css/painel.css?v=1513bb8e">
+<link rel="stylesheet" href="css/paginas.css?v=1da9ff52">
 <link rel="stylesheet" href="css/saiba-mais.css?v=6f955a6f">
 <link rel="stylesheet" href="css/parceiros.css?v=6261acd8">
 <link rel="stylesheet" href="css/rodape.css?v=296b122b">
-<link rel="stylesheet" href="css/responsivo.css?v=deb14609">
+<link rel="stylesheet" href="css/responsivo.css?v=c45144ed">
 </head>
-<body>
+<body class="lista-fechada">
 
 <header>
   <div class="barra">
@@ -61,7 +61,9 @@
       <button data-pag="sobre">Saiba mais</button>
       <button data-pag="parceiros">Parceiros</button>
     </nav>
+    <button class="hamburguer" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta"><span></span><span></span><span></span></button>
   </div>
+  <div class="gaveta" id="gaveta"><div><div class="gaveta-itens"></div></div></div>
 </header>
 
 <div id="mapa"></div>
@@ -75,7 +77,7 @@
   </div>
   <div class="itens" id="itens"></div>
 </aside>
-<button id="abaLista" aria-label="Recolher lista"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="abaLista" aria-label="Mostrar lista de locais" aria-controls="lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba-txt">Lista de locais</span></button>
 
 <section id="painel" aria-live="polite">
   <button class="fechar" aria-label="Fechar">×</button>
@@ -197,18 +199,18 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/utils/padroes.js?v=8eb087fe"></script>
 <script src="js/data/icones.js?v=d9f67720"></script>
-<script src="js/data/locais.js?v=4171698b"></script>
-<script src="js/data/eventos.js?v=b83e8cb3"></script>
-<script src="js/data/parceiros.js?v=6650780f"></script>
-<script src="js/data/destaques.js?v=aafc4411"></script>
+<script src="js/data/locais.js?v=2e1e1947"></script>
+<script src="js/data/eventos.js?v=588a3daf"></script>
+<script src="js/data/parceiros.js?v=dad85d02"></script>
+<script src="js/data/destaques.js?v=8752fdc5"></script>
 <script src="js/utils/helpers.js?v=cbd419e2"></script>
 <script src="js/components/mapa.js?v=112f0dd9"></script>
-<script src="js/components/lista.js?v=93335de3"></script>
-<script src="js/components/filtro-dias.js?v=56558fe9"></script>
-<script src="js/components/painel.js?v=2e96d6b0"></script>
-<script src="js/components/agenda.js?v=3d9ede2d"></script>
+<script src="js/components/lista.js?v=5d4567c6"></script>
+<script src="js/components/filtro-dias.js?v=ec50feaf"></script>
+<script src="js/components/painel.js?v=16a5a566"></script>
+<script src="js/components/agenda.js?v=cc7880d3"></script>
 <script src="js/components/destaques.js?v=9d445a8c"></script>
 <script src="js/components/parceiros.js?v=ab6659fc"></script>
-<script src="js/components/navegacao.js?v=0d0cc84d"></script>
+<script src="js/components/navegacao.js?v=4d9ff4cc"></script>
 </body>
 </html>

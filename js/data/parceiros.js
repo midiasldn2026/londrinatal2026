@@ -10,7 +10,7 @@ const PARCEIROS = [
   {id:'amcor', cat:'patro', nome:'Amcor', seg:''},
   {id:'refriko', cat:'patro', nome:'Refriko', seg:'', apres:'Apresenta Caravana de Natal · 12/12'},
   {id:'unimed', cat:'patro', nome:'Unimed', seg:''},
-  {id:'sicoob', cat:'patro', nome:'Sicoob Ouro Verde', seg:'Cooperativa de crédito'},
+  {id:'sicoob', cat:'patro', nome:'Sicoob Ouro Verde', seg:'Cooperativa de crédito', apres:'Apresenta “Natal no Sicoob” · 8/12', loc:'sicoob'},
   {id:'andrepaulino', cat:'patro', nome:'André Paulino', seg:'Negócios Imobiliários'},
   {id:'ativa', cat:'patro', nome:'Ativa Store', seg:''},
   {id:'pacaembu', cat:'patro', nome:'Pacaembu', seg:'Construtora', apres:'Apresenta “O Brilho que Vem do Alto” · 9/12', loc:'casapn'},

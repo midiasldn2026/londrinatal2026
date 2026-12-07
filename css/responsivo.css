@@ -10,22 +10,50 @@
     nav{overflow-x:auto;scrollbar-width:none;gap:4px}
     nav::-webkit-scrollbar{display:none}
     nav button{padding:5px 10px;font-size:13px}
-    #mapa,#painel,.pagina{top:62px}
-    #dias{top:72px;left:10px;right:10px}
-    #lista{top:auto;bottom:0;left:0;right:0;width:auto;max-height:none;height:var(--h,42vh);border-radius:20px 20px 0 0;
-      transition:height .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(18,30,56,.22)}
-    #lista.arrastando{transition:none}
-    #lista .cab{padding:16px 18px 10px;display:flex;align-items:center;gap:10px;touch-action:none;cursor:grab;user-select:none}
-    #lista .cab-txt{flex:1}
-    #lista .alca{display:block;position:absolute;top:6px;left:50%;width:40px;height:4px;border-radius:4px;background:rgba(233,229,226,.45);transform:translateX(-50%)}
-    #lista .seta{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--branco);color:var(--verde);cursor:pointer;padding:0}
-    #lista .seta svg{width:20px;height:20px;transition:transform .25s;transform:rotate(180deg)}
-    #lista.min .seta svg{transform:none}
-    #lista.min .cab p{display:none}
-    #lista.min .cab{padding-bottom:14px}
-    #painel{top:auto;height:84%;width:100%;border-radius:20px 20px 0 0;transform:translateY(105%);overflow:hidden}
-    #painel.aberto{transform:none}
-    .p-foto{height:140px}
+    #mapa,.pagina{top:62px}
+    #dias{top:72px;max-width:calc(100vw - 20px)}
+    #dias .grade-dias{grid-template-columns:repeat(7,40px);gap:5px;padding:8px}
+    #lista{top:130px;left:10px;width:var(--larg-lista);max-height:calc(100% - 146px)}
+    #lista .cab{padding:14px 16px 10px}
+    #lista h3{font-size:21px}
+    #abaLista{top:140px;left:calc(var(--larg-lista) + 10px)}
+    #dias,#abaLista,#lista{transition:opacity .2s ease,transform .32s cubic-bezier(.2,.8,.2,1),left .32s cubic-bezier(.2,.8,.2,1),background .2s}
+    body.card-aberto #dias,body.card-aberto #abaLista,body.card-aberto #lista{opacity:0;pointer-events:none}
+    /* continua sendo o card, mas já abre do tamanho da tela, com letras maiores */
+    #painel.tela-cheia{position:fixed;top:72px!important;left:10px!important;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;
+      border-radius:20px;transform:none;overflow:hidden;box-shadow:0 18px 50px rgba(18,30,56,.4),0 0 0 1px rgba(18,30,56,.08)}
+    #painel.tela-cheia.entrando{animation:card-sobe .34s cubic-bezier(.16,1,.3,1)}
+    @keyframes card-sobe{from{opacity:0;transform:translateY(20px) scale(.96)}}
+    #painel.tela-cheia::after{display:none}
+    #painel.tela-cheia .p-capa{border-radius:20px 20px 0 0}
+    #painel.tela-cheia .p-foto{height:170px}
+    #painel.tela-cheia .p-padrao{height:52px}
+    #painel.tela-cheia .p-padrao svg{width:52px;height:52px}
+    #painel.tela-cheia .p-txt{padding:18px 20px 20px}
+    #painel.tela-cheia .p-capa .tag{font-size:12px}
+    #painel.tela-cheia .p-capa h2{font-size:30px}
+    #painel.tela-cheia .p-capa p{font-size:15px}
+    #painel.tela-cheia .fechar{top:10px;right:10px;width:44px;height:44px;font-size:24px}
+    #painel.tela-cheia .p-corpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px;display:flex;flex-direction:column}
+    #painel.tela-cheia .p-corpo>*{flex:none}
+    /* espaço que sobra entre a programação e os botões: aviso centralizado, botões ficam no pé do card */
+    #painel.tela-cheia .p-fim{display:grid;place-items:center;flex:1 1 0;min-height:0;overflow:hidden}
+    #painel.tela-cheia .p-fim span{display:flex;align-items:center;gap:10px;font:600 15px var(--display);color:#8a8f9c;white-space:nowrap}
+    #painel.tela-cheia .p-fim span::before,#painel.tela-cheia .p-fim span::after{content:"";width:28px;height:2px;border-radius:2px;background:var(--bege)}
+    #painel.tela-cheia .p-detalhe{max-height:none;overflow:visible;padding:0}
+    #painel.tela-cheia .sobre-local{font-size:16.5px;line-height:1.6}
+    #painel.tela-cheia .dia{font-size:23px;margin-top:26px}
+    #painel.tela-cheia .ev{grid-template-columns:72px 1fr;gap:14px;padding:16px 0}
+    #painel.tela-cheia .ev .hora{font-size:24px}
+    #painel.tela-cheia .ev h4{font-size:18px;line-height:1.3}
+    #painel.tela-cheia .ev p{font-size:15.5px;line-height:1.5}
+    #painel.tela-cheia .ev .info{font-size:12.5px;padding:4px 10px}
+    #painel.tela-cheia .vazio{font-size:16px}
+    #painel.tela-cheia .p-acoes{position:sticky;bottom:0;margin:20px -20px 0;padding:12px 20px 14px;
+      background:var(--branco);box-shadow:0 -8px 20px rgba(18,30,56,.1)}
+    #painel.tela-cheia .p-acoes a{font-size:17px;padding:14px 16px}
+    #painel{width:min(360px,calc(100vw - 16px))}
+    .p-capa h2{font-size:22px}
     .aviso{display:none}
     .hero{padding:40px 20px 36px}
     .hero h1{font-size:36px}
