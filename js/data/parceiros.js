@@ -5,7 +5,6 @@ const PARCEIROS = [
   // patrocínio
   {id:'ayoshii', cat:'patro', nome:'Instituto A.Yoshii', seg:'', apres:'Apresenta Ballet Aéreo · 20/12', loc:'tres'},
   {id:'muffato', cat:'patro', nome:'Grupo Muffato', seg:''},
-  {id:'catuai', cat:'patro', nome:'Catuaí Shopping Londrina', seg:''},
   {id:'plaenge', cat:'patro', nome:'Plaenge | Vanguard', seg:'Construtora'},
   {id:'amcor', cat:'patro', nome:'Amcor', seg:''},
   {id:'refriko', cat:'patro', nome:'Refriko', seg:'', apres:'Apresenta Carreata Encantada de Natal · 12/12'},

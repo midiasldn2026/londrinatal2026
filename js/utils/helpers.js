@@ -8,7 +8,7 @@ const cores = l => `--cor:${COR[l.cor][0]};${COR[l.cor][1]?'--txt:'+COR[l.cor][1
 const evHTML = (e, comLocal) => { const l=local(e[2]); return `
   <div class="ev"><div class="hora ${/^\d/.test(e[1])?'':'txt'}">${fmtHora(e[1])}</div><div>
     ${e[7]?`<img class="ev-foto" src="${e[7]}" alt="${e[3]}" loading="lazy">`:''}<h4>${e[3]}</h4><p>${e[4]}</p>
-    ${comLocal?(l?`<p><a data-ir="${l.id}">● ${l.nome}</a></p>`:'<p style="opacity:.7">Local a confirmar</p>'):''}
+    ${comLocal?(l?`<p><a data-ir="${l.id}">● ${l.nome}</a></p>`:'<p class="sem-local">Localização exata e mais informações no Instagram da <a class="link-insta" href="https://www.instagram.com/secretariadeculturalondrina/" target="_blank" rel="noopener">Secretaria de Cultura de Londrina</a></p>'):''}
     <span class="info cat ${e[5]===TOP||e[5]===PAR?'top':''}">${e[5]}</span><span class="info">${e[6]}</span></div></div>`; };
 function porDia(lista, comLocal){
   const k=e=>e[0]+(/^\d/.test(e[1])?e[1]:'00');
