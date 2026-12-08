@@ -88,3 +88,14 @@
   .ft-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media (prefers-reduced-motion:reduce){.ft *,.ft-painel{transition:none!important;animation:none!important}}
   @media (max-width:560px){.ft-acoes{width:100%;justify-content:space-between}.ft-menu{order:0}}
+
+  /* aviso de alterações e chuva (programação e saiba mais) */
+  .aviso-prog{margin:0 0 22px;padding:14px 16px 14px 46px;border-radius:14px;background:#fbf1df;border:1px solid #e9cf9f;color:var(--tinta);
+    font:400 14.5px/1.5 var(--texto);position:relative}
+  .aviso-prog::before{content:"!";position:absolute;left:14px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--laranja);color:#fff;
+    font:700 14px/22px var(--texto);text-align:center}
+  .aviso-prog b{font-weight:700}
+  .aviso-prog a{color:var(--vermelho);font-weight:700}
+  #sobre .aviso-prog{margin:28px 0}
+  #agenda .aviso-prog{margin:28px 0 12px}
+  .sem-local{font-size:13.5px;opacity:.85}
