@@ -85,3 +85,5 @@
   .g-pontos{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:6px}
   .g-pontos button{width:7px;height:7px;padding:0;border-radius:50%;border:0;background:rgba(233,229,226,.55);cursor:pointer}
   .g-pontos button.ativo{background:var(--laranja);width:18px;border-radius:999px}
+
+  .g-credito{margin:2px 0 0;font-size:11px;opacity:.65;text-align:right}

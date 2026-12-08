@@ -127,7 +127,7 @@ function galeriaHTML(l){
   return `<div class="galeria" aria-roledescription="carrossel" aria-label="Fotos: ${l.nome}">
     <div class="g-trilho">${l.fotos.map((f,i)=>`<figure class="g-slide"><img src="${f}" alt="${l.nome}, foto ${i+1} de ${l.fotos.length}" ${i?'loading="lazy"':''} decoding="async"></figure>`).join('')}</div>
     <button class="g-seta ant" aria-label="Foto anterior">‹</button><button class="g-seta prox" aria-label="Próxima foto">›</button>
-    <div class="g-pontos">${l.fotos.map((_,i)=>`<button aria-label="Foto ${i+1}" class="${i?'':'ativo'}"></button>`).join('')}</div></div>`;
+    <div class="g-pontos">${l.fotos.map((_,i)=>`<button aria-label="Foto ${i+1}" class="${i?'':'ativo'}"></button>`).join('')}</div></div>${l.credito?`<p class="g-credito">${l.credito}</p>`:''}`;
 }
 function iniciaGaleria(){
   clearInterval(galeriaTimer);
